@@ -24,7 +24,7 @@ export default {
   // Menú principal (en este orden)
   menu: [
     { texto: 'Proyectos', url: '/proyectos' },
-    { texto: 'Arcada', url: '/arcada' },
+    { texto: 'Juegos', url: '/arcada' },
     { texto: 'Bitácora', url: '/bitacora' },
     { texto: 'Acerca', url: '/acerca' },
     { texto: 'Contacto', url: '/contacto' },

@@ -1,5 +1,6 @@
 ---
 nombre: Memoria
+tituloSeo: "Memorama online gratis"
 orden: 17
 archivo: memoria
 genero: Juego de memoria
