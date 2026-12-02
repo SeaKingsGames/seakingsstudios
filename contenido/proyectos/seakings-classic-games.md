@@ -1,13 +1,15 @@
 ---
 nombre: SeaKings Classic Games
+tituloSeo: "Juegos online gratis en español: Lotería, Dominó, Solitario y más"
+titular: Juegos online gratis
 orden: 4
 ruta: /arcada
 tipo: Arcada
 estado: publicado
 color: "#8cc4ff"
-lema: Veintiún clásicos para jugar en el navegador o instalar en tu celular.
+lema: SeaKings Classic Games, nuestra arcada de veintiún clásicos para jugar en el navegador o instalar en tu celular.
 resumen: Nuestra arcada de juegos clásicos. Lotería, Dominó, Solitario, Spider, Sudoku, Ahorcado, Batalla Naval, Buscaminas y más, rehechos por nosotros para jugarse con el dedo o con el teclado. Todos son gratis, en español, y la arcada se instala en tu celular como una app.
-descripcion: Juega gratis Lotería, Dominó, Solitario, Sudoku, Ahorcado, Batalla Naval, Serpientes y Escaleras, Buscaminas, 2048 y más en tu navegador, o instala la arcada en tu celular. Juegos clásicos en español.
+descripcion: Juegos online gratis y en español, sin descargar. Lotería, Dominó, Solitario, Sudoku, Ahorcado, Batalla Naval, Serpientes y Escaleras, Buscaminas, 2048 y más, en el celular o la PC.
 icono: /img/arcada/icono.png
 compartir: /img/arcada/compartir.jpg
 instalable: true
@@ -59,7 +61,7 @@ esquema:
 
 ## Juegos de siempre, hechos a nuestra manera
 
-SeaKings Classic Games es la arcada de SeaKingsStudios. Tomamos juegos que todo mundo conoce, como la lotería, el dominó, el ahorcado o el solitario, y los rehicimos desde cero para que se sientan bien en el celular: botones grandes, partidas cortas, sonidos propios y una ilustración hecha para cada juego.
+SeaKings Classic Games es la arcada de juegos online gratis de SeaKingsStudios: se juegan en el navegador, sin descargar nada y sin crear cuenta. Tomamos juegos que todo mundo conoce, como la lotería, el dominó, el ahorcado o el solitario, y los rehicimos desde cero para que se sientan bien en el celular: botones grandes, partidas cortas, sonidos propios y una ilustración hecha para cada juego.
 
 Todos los juegos comparten las mismas reglas de la casa:
 

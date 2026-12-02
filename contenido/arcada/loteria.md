@@ -1,5 +1,6 @@
 ---
 nombre: Lotería
+tituloSeo: "Lotería mexicana online gratis"
 orden: 3
 archivo: loteria
 genero: Juego de mesa

@@ -401,7 +401,7 @@ function paginaInicio({ proyectos, juegos, articulos, proyectosPorId }) {
 
 <section class="seccion envoltura" aria-labelledby="t-arcada">
   <div class="seccion-cab">
-    <div><p class="ceja">Gratis y sin descargar</p><h2 id="t-arcada">Juega ahora en la arcada</h2></div>
+    <div><p class="ceja">Juegos online gratis, sin descargar</p><h2 id="t-arcada">Juega ahora en la arcada</h2></div>
     <a class="enlace-flecha" href="/arcada">Ver la arcada <span aria-hidden="true">→</span></a>
   </div>
   <p class="seccion-intro">${cantidad(juegos.length)} juegos clásicos rehechos por nosotros para jugarse con el dedo o con el teclado. Cada uno tiene su página con reglas, controles y consejos.</p>
@@ -478,7 +478,7 @@ function botones(enlaces = []) {
   }).join('');
 }
 
-function paginaProyecto(p, { proyectos, juegos, articulos, proyectosPorId }) {
+function paginaProyecto(p, { proyectos, juegos, articulos, proyectosPorId, tutoriales = [] }) {
   const juegosHtml = juegos.length ? `<div class="rejilla-juegos">${juegos.map(tarjetaJuego).join('')}</div>` : '';
   const { html, indice } = markdown(p.cuerpo, { juegos: juegosHtml });
   const relacionados = articulos.filter((a) => a.proyecto === p.id);
@@ -501,7 +501,7 @@ function paginaProyecto(p, { proyectos, juegos, articulos, proyectosPorId }) {
 <section class="heroe envoltura">
   <div class="heroe-texto">
     <div class="heroe-sello">${p.icono ? img(p.icono, '', { clase: 'app-icono', perezosa: false }) : ''}<p class="ceja">${esc(p.tipo)}</p>${chipEstado(p.estado)}</div>
-    <h1>${esc(p.nombre)}</h1>
+    <h1>${esc(p.titular || p.nombre)}</h1>
     <p class="heroe-lema">${esc(p.lema)}</p>
     <p class="entrada">${esc(p.resumen)}</p>
     <div class="acciones">${botones(p.enlaces)}</div>
@@ -521,6 +521,7 @@ function paginaProyecto(p, { proyectos, juegos, articulos, proyectosPorId }) {
   ${bloqueDiscord({ ceja: `Comunidad de ${p.nombre}`, titulo: 'Platícalo en Discord', texto: p.discord || `Pregunta, comparte y entérate primero de lo nuevo de ${p.nombre} en nuestro Discord.` })}
   ${anuncio('final')}
   ${historial}
+  ${tutoriales.some((t) => t.proyecto === p.id) ? `<section aria-labelledby="t-tut"><h2 id="t-tut">Tutoriales en video</h2><div class="rejilla-notas">${tutoriales.filter((t) => t.proyecto === p.id).slice(0, 6).map((t) => tarjetaTutorial(t, proyectosPorId)).join('')}</div>${tutoriales.filter((t) => t.proyecto === p.id).length > 6 ? `<p><a class="enlace-flecha" href="/tutoriales">Ver todos los tutoriales <span aria-hidden="true">→</span></a></p>` : ''}</section>` : ''}
   ${relacionados.length ? `<section aria-labelledby="t-rel"><h2 id="t-rel">En la bitácora</h2><div class="rejilla-notas">${relacionados.map((a) => tarjetaArticulo(a, proyectosPorId)).join('')}</div></section>` : ''}
   <section aria-labelledby="t-otros"><h2 id="t-otros">Otros proyectos</h2><div class="rejilla-cartas rejilla-cartas--chica">${otros.map((o) => tarjetaProyecto(o, proyectos.indexOf(o))).join('')}</div></section>
 </div>`;
@@ -532,13 +533,18 @@ function paginaProyecto(p, { proyectos, juegos, articulos, proyectosPorId }) {
     ...(p.esquema.plataformas ? { [p.esquema.tipo === 'VideoGame' ? 'gamePlatform' : 'operatingSystem']: p.esquema.plataformas } : {}),
     ...(p.esquema.gratis ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'MXN' } } : {}),
   } : null;
+  // la arcada: lista de juegos para que el buscador la entienda como colección
+  const lista = juegos.length ? {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: p.titular || p.nombre, numberOfItems: juegos.length,
+    itemListElement: juegos.map((j, i) => ({ '@type': 'ListItem', position: i + 1, url: urlAbs(`/arcada/${j.id}`), name: j.nombre })),
+  } : null;
   const faq = (p.preguntas || []).length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.preguntas.map((q) => ({ '@type': 'Question', name: q.p, acceptedAnswer: { '@type': 'Answer', text: q.r } })) } : null;
-  return layout({ titulo: p.nombre, descripcion: p.descripcion || p.resumen, ruta: p.ruta, imagen: p.compartir, cuerpo, jsonld: [jsonMigas(mg), esquema, faq].filter(Boolean), proyectos, app: !!p.instalable });
+  return layout({ titulo: p.tituloSeo || p.nombre, descripcion: p.descripcion || p.resumen, ruta: p.ruta, imagen: p.compartir, cuerpo, jsonld: [jsonMigas(mg), esquema, lista, faq].filter(Boolean), proyectos, app: !!p.instalable });
 }
 
 function paginaJuego(j, { juegos, proyectos }) {
   const { html } = markdown(j.cuerpo);
-  const mg = [{ texto: 'Inicio', url: '/' }, { texto: 'Arcada', url: '/arcada' }, { texto: j.nombre, url: `/arcada/${j.id}` }];
+  const mg = [{ texto: 'Inicio', url: '/' }, { texto: 'Juegos online', url: '/arcada' }, { texto: j.nombre, url: `/arcada/${j.id}` }];
   const otros = juegos.filter((o) => o.id !== j.id);
   const cuerpo = `<div class="envoltura">${migas(mg)}</div>
 <section class="heroe heroe--juego envoltura">
@@ -566,7 +572,7 @@ function paginaJuego(j, { juegos, proyectos }) {
     image: urlAbs(j.imagen), genre: j.genero, inLanguage: 'es', gamePlatform: ['Navegador web', 'Android', 'iPhone', 'PC'],
     author: { '@type': 'Organization', name: SITIO.nombre }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'MXN' },
   };
-  return layout({ titulo: `${j.nombre}: juega gratis en línea`, descripcion: `${j.descripcion} Gratis, en español y sin descargar.`, ruta: `/arcada/${j.id}`, imagen: j.compartir || j.imagen, cuerpo, jsonld: [jsonMigas(mg), esquema], proyectos, app: true });
+  return layout({ titulo: `${j.tituloSeo || `${j.nombre} online gratis`}: juega sin descargar`, descripcion: `${j.descripcion} Gratis, en español y sin descargar.`, ruta: `/arcada/${j.id}`, imagen: j.compartir || j.imagen, cuerpo, jsonld: [jsonMigas(mg), esquema], proyectos, app: true });
 }
 
 function paginaBitacora({ articulos, proyectos, proyectosPorId }) {
@@ -606,6 +612,80 @@ function paginaArticulo(a, { articulos, proyectos, proyectosPorId }) {
     author: { '@type': 'Person', name: SITIO.responsable }, publisher: { '@type': 'Organization', name: SITIO.nombre, logo: { '@type': 'ImageObject', url: urlAbs('/icono.svg') } },
   };
   return layout({ titulo: a.titulo, descripcion: a.descripcion, ruta: `/bitacora/${a.id}`, imagen: a.imagen, cuerpo, jsonld: [jsonMigas(mg), ld], tipoOg: 'article', proyectos });
+}
+
+// ---------------------------------------------------------------------
+//  Tutoriales en video (contenido/tutoriales): cada uno con su video
+//  (YouTube, TikTok o archivo propio) y los pasos escritos abajo.
+// ---------------------------------------------------------------------
+const duracionIso = (d) => {
+  const p = String(d ?? '').split(':').map(Number);
+  if (!d || p.some(Number.isNaN)) return undefined;
+  const s = p.reduce((a, b) => a * 60 + b, 0);
+  return `PT${Math.floor(s / 60) ? `${Math.floor(s / 60)}M` : ''}${s % 60}S`;
+};
+const miniaturaTutorial = (t) => (t.video || {}).poster || ((t.video || {}).youtube ? `https://i.ytimg.com/vi/${encodeURIComponent(t.video.youtube)}/hqdefault.jpg` : '/og.jpg');
+function tarjetaTutorial(t, proyectosPorId) {
+  const p = proyectosPorId[t.proyecto], mini = miniaturaTutorial(t);
+  const foto = /^https?:/.test(mini) ? `<img src="${esc(mini)}" alt="" loading="lazy" decoding="async">` : img(mini, '');
+  return `<article class="nota tutorial">
+  <a class="nota-foto tutorial-foto" href="/tutoriales/${t.id}" tabindex="-1" aria-hidden="true">${foto}<span class="tutorial-play">▶</span>${t.duracion ? `<span class="tutorial-dur">${esc(t.duracion)}</span>` : ''}</a>
+  <div class="nota-texto">
+    <p class="nota-meta">Video${p ? ` · ${esc(p.nombre)}` : ''}</p>
+    <h3><a href="/tutoriales/${t.id}">${esc(t.titulo)}</a></h3>
+    <p>${esc(t.descripcion)}</p>
+  </div>
+</article>`;
+}
+function reproductor(t) {
+  const v = t.video || {}, titulo = esc(t.titulo);
+  if (v.youtube) return `<div class="video${v.vertical ? ' video--vertical' : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}?rel=0" title="${titulo}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if (v.tiktok) return `<div class="video video--tiktok"><iframe src="https://www.tiktok.com/embed/v2/${encodeURIComponent(v.tiktok)}" title="${titulo}" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+  if (v.archivo) return `<div class="video${v.vertical ? ' video--vertical' : ''}"><video controls playsinline preload="metadata"${v.poster ? ` poster="${esc(v.poster)}"` : ''}><source src="${esc(v.archivo)}" type="video/mp4">Tu navegador no puede reproducir este video.</video></div>`;
+  return '';
+}
+function paginaTutoriales({ tutoriales, proyectos, proyectosPorId }) {
+  const mg = [{ texto: 'Inicio', url: '/' }, { texto: 'Tutoriales', url: '/tutoriales' }];
+  const grupos = proyectos.map((p) => ({ p, ts: tutoriales.filter((t) => t.proyecto === p.id) })).filter((g) => g.ts.length);
+  const sueltos = tutoriales.filter((t) => !proyectosPorId[t.proyecto]);
+  const cuerpo = `<div class="envoltura">${migas(mg)}
+<header class="cab-pagina"><p class="ceja">Aprende en video</p><h1>Tutoriales</h1>
+<p class="entrada">Videos cortos para aprender a usar nuestros proyectos paso a paso. Cada uno trae abajo los pasos por escrito, por si quieres seguirlos a tu ritmo.</p></header>
+${grupos.map((g) => `<section class="grupo-tutoriales" aria-labelledby="t-${g.p.id}"><h2 id="t-${g.p.id}"><a href="${g.p.ruta}">${esc(g.p.nombre)}</a></h2><div class="rejilla-notas rejilla-notas--lista">${g.ts.map((t) => tarjetaTutorial(t, proyectosPorId)).join('')}</div></section>`).join('')}
+${sueltos.length ? `<div class="rejilla-notas rejilla-notas--lista">${sueltos.map((t) => tarjetaTutorial(t, proyectosPorId)).join('')}</div>` : ''}
+${SITIO.discord ? `<div class="bloque-final">${bloqueDiscord({ texto: '¿Te atoraste en algún paso o quieres que hagamos un tutorial de otra cosa? Pídelo en nuestro Discord.' })}</div>` : ''}</div>`;
+  return layout({ titulo: 'Tutoriales en video', descripcion: 'Tutoriales en video de SeaKingsStudios para aprender a usar Bocón Estudio y nuestros otros proyectos paso a paso, con los pasos por escrito.', ruta: '/tutoriales', cuerpo, jsonld: [jsonMigas(mg)], proyectos });
+}
+function paginaTutorial(t, { tutoriales, proyectos, proyectosPorId }) {
+  const { html } = markdown(t.cuerpo);
+  const p = proyectosPorId[t.proyecto];
+  const mg = [{ texto: 'Inicio', url: '/' }, { texto: 'Tutoriales', url: '/tutoriales' }, { texto: t.titulo, url: `/tutoriales/${t.id}` }];
+  const mas = tutoriales.filter((o) => o.id !== t.id).sort((a, b) => (b.proyecto === t.proyecto) - (a.proyecto === t.proyecto)).slice(0, 3);
+  const cuerpo = `<div class="envoltura">${migas(mg)}</div>
+<article class="envoltura articulo">
+  <header class="cab-articulo">
+    <p class="nota-meta"><time datetime="${iso(t.fecha)}">${fechaLarga(t.fecha)}</time>${t.duracion ? ` · Video de ${esc(t.duracion)} min` : ''}${p ? ` · <a href="${p.ruta}">${esc(p.nombre)}</a>` : ''}</p>
+    <h1>${esc(t.titulo)}</h1>
+    <p class="entrada">${esc(t.descripcion)}</p>
+  </header>
+  ${reproductor(t)}
+  <div class="contenido">${html}</div>
+  ${bloqueDiscord({ ceja: 'Comunidad', titulo: '¿Te quedó una duda?', texto: p ? `Pregunta en nuestro Discord o comparte lo que hiciste con ${p.nombre}.` : 'Pregunta en nuestro Discord.' })}
+  ${p ? `<aside class="caja-proyecto"><div><p class="ceja">Sobre el proyecto</p><h2>${esc(p.nombre)}</h2><p>${esc(p.resumen)}</p></div><a class="btn btn--principal" href="${p.ruta}">Ver ${esc(p.nombre)}</a></aside>` : ''}
+  ${anuncio('final')}
+</article>
+${mas.length ? `<div class="envoltura extras"><section aria-labelledby="t-mas"><h2 id="t-mas">Más tutoriales</h2><div class="rejilla-notas">${mas.map((o) => tarjetaTutorial(o, proyectosPorId)).join('')}</div></section></div>` : ''}`;
+  const v = t.video || {};
+  const video = {
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: t.titulo, description: t.descripcion, uploadDate: iso(t.fecha), inLanguage: 'es',
+    thumbnailUrl: [/^https?:/.test(miniaturaTutorial(t)) ? miniaturaTutorial(t) : urlAbs(miniaturaTutorial(t))],
+    ...(duracionIso(t.duracion) ? { duration: duracionIso(t.duracion) } : {}),
+    ...(v.youtube ? { embedUrl: `https://www.youtube.com/embed/${v.youtube}` } : {}),
+    ...(v.tiktok ? { embedUrl: `https://www.tiktok.com/embed/v2/${v.tiktok}` } : {}),
+    ...(v.archivo ? { contentUrl: urlAbs(v.archivo) } : {}),
+    publisher: { '@type': 'Organization', name: SITIO.nombre, logo: { '@type': 'ImageObject', url: urlAbs('/icono.svg') } },
+  };
+  return layout({ titulo: t.titulo, descripcion: t.descripcion, ruta: `/tutoriales/${t.id}`, imagen: /^https?:/.test(miniaturaTutorial(t)) ? undefined : miniaturaTutorial(t), cuerpo, jsonld: [jsonMigas(mg), video], tipoOg: 'video.other', proyectos });
 }
 
 // ---------------------------------------------------------------------
@@ -688,6 +768,8 @@ function prepararJuego(codigo, nombre) {
   if (nombre.endsWith('.js')) return limpio;
   let html = limpio
     .replace(/<link rel="manifest"[^>]*>\s*/g, '')
+    .replace(/<link rel="canonical"[^>]*>\s*/g, '')
+    .replace(/<meta name="robots"[^>]*>\s*/g, '')
     .replace(/href="index\.html"/g, `href="${APP.inicio}"`)
     .replace(/<head(\s[^>]*)?>/i, (m) => `${m}\n<base href="${APP.inicio}/">`)
     .replace('</head>', `<meta name="robots" content="noindex">\n<link rel="manifest" href="${APP.manifiesto}">\n<link rel="icon" href="/icono.svg" type="image/svg+xml">\n<style>.ad-label,.ad-slot,.ad-banner-bottom{display:none!important}</style>\n<script>if ('serviceWorker' in navigator && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) navigator.serviceWorker.ready.then(function (r) { r.active && r.active.postMessage('precargar-todo'); });</script>\n</head>`);
@@ -779,8 +861,11 @@ function construir(galeria = []) {
     .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
   const articulos = leerCarpeta('bitacora').filter((a) => !a.borrador).sort((a, b) => iso(b.fecha).localeCompare(iso(a.fecha)));
   const paginas = leerCarpeta('paginas');
+  const tutoriales = leerCarpeta('tutoriales').filter((t) => !t.borrador).sort((a, b) => iso(b.fecha).localeCompare(iso(a.fecha)));
+  // el menú muestra Tutoriales en cuanto hay al menos uno
+  if (tutoriales.length && !SITIO.menu.some((m) => m.url === '/tutoriales')) SITIO.menu.splice(Math.max(0, SITIO.menu.findIndex((m) => m.url === '/bitacora') + 1), 0, { texto: 'Tutoriales', url: '/tutoriales' });
   const proyectosPorId = Object.fromEntries(proyectos.map((p) => [p.id, p]));
-  const datos = { proyectos, juegos, articulos, paginas, proyectosPorId, galeria };
+  const datos = { proyectos, juegos, articulos, paginas, proyectosPorId, galeria, tutoriales };
 
   for (const a of articulos) if (a.proyecto && !proyectosPorId[a.proyecto]) console.warn(`  ⚠ El artículo ${a.id} menciona un proyecto que no existe: ${a.proyecto}`);
 
@@ -800,6 +885,10 @@ function construir(galeria = []) {
   for (const j of juegos) pagina(`/arcada/${j.id}`, paginaJuego(j, datos));
   pagina('/bitacora', paginaBitacora(datos));
   for (const a of articulos) pagina(`/bitacora/${a.id}`, paginaArticulo(a, datos));
+  if (tutoriales.length) {
+    pagina('/tutoriales', paginaTutoriales(datos));
+    for (const t of tutoriales) pagina(`/tutoriales/${t.id}`, paginaTutorial(t, datos));
+  }
   for (const pg of paginas) pagina(`/${pg.id}`, paginaSimple(pg, datos));
   escribir('404.html', pagina404(datos));
   escribir('panalazo/pago.html', paginaPagoPanalazo(datos)); // regreso de Mercado Pago (sin sitemap)

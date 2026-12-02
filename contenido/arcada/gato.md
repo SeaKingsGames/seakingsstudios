@@ -1,5 +1,6 @@
 ---
 nombre: Gato
+tituloSeo: "Gato (tres en raya) online gratis"
 orden: 16
 archivo: gato
 genero: Juego de estrategia

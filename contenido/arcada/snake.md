@@ -1,5 +1,6 @@
 ---
 nombre: Snake
+tituloSeo: "Snake, la viborita, online gratis"
 orden: 18
 archivo: snake
 genero: Arcade

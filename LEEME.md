@@ -10,6 +10,7 @@ Este repositorio genera **www.seakingsstudios.com**. Las páginas no se escriben
 | `contenido/proyectos/` | Una página por proyecto (Arte o Cringe, Bocón Estudio…) |
 | `contenido/arcada/` | Una página por juego de la arcada |
 | `contenido/bitacora/` | Guías y notas (el blog) |
+| `contenido/tutoriales/` | Tutoriales en video (ver `_plantilla.md`) |
 | `contenido/paginas/` | Acerca de, Contacto y Política de privacidad |
 | `publico/` | Archivos que se publican tal cual: imágenes, APK, `ads.txt`, ícono |
 | `juegos-clasicos/` | Los juegos de la arcada (se publican en `/arcada/jugar/…`) |
@@ -50,6 +51,21 @@ Este repositorio genera **www.seakingsstudios.com**. Las páginas no se escriben
 
    `proyecto` es opcional y es el nombre del archivo del proyecto, sin `.md`.
 3. Abajo escribe el texto. Para que una nota no se publique todavía, agrega `borrador: true`.
+
+## Cómo agregar un tutorial en video
+
+1. Copia `contenido/tutoriales/_plantilla.md` con otro nombre, sin el guion bajo. El nombre del archivo es la dirección: `hacer-hablar-a-tu-personaje.md` sale en `/tutoriales/hacer-hablar-a-tu-personaje`.
+2. En `video` pon **una** de tres: `youtube` (lo que va después de `watch?v=` o `youtu.be/`), `tiktok` (el número largo del enlace) o `archivo` (el MP4 en `publico/videos/tutoriales/`). Con TikTok o archivo agrega `poster`, la imagen de portada, y `vertical: true` si es de celular. Mejor YouTube: no pesa en el sitio y el video también se encuentra en YouTube.
+3. `proyecto` es el archivo del proyecto sin `.md` (por ejemplo `bocon-estudio`) y `duracion` va como `"1:30"`.
+4. Abajo escribe los pasos del video. Ese texto es lo que Google lee y lo que AdSense califica.
+
+En cuanto hay un tutorial aparece **Tutoriales** en el menú, la página `/tutoriales` (agrupados por proyecto) y la sección «Tutoriales en video» en la página de su proyecto. Cada tutorial lleva sus datos de video para que Google lo muestre en la pestaña de Videos.
+
+## Para que la arcada salga en Google
+
+- Los títulos llevan lo que la gente escribe: la arcada sale como «Juegos online gratis en español…» (`tituloSeo` y `titular` en `contenido/proyectos/seakings-classic-games.md`) y cada juego como «<Juego> online gratis: juega sin descargar». Para cambiar el de un juego, pon `tituloSeo` en su archivo (por ejemplo `tituloSeo: "Lotería mexicana online gratis"`).
+- Las copias de la arcada en GitHub Pages y Vercel llevan `noindex` (en el repo de la arcada) para que Google solo muestre las páginas de este sitio. El generador quita esa etiqueta al copiar los juegos.
+- Después de publicar, en Google Search Console: **Sitemaps** → envía `sitemap.xml`, y en **Inspección de URLs** pide indexar `/arcada` y las páginas de los juegos.
 
 ## Cómo agregar un juego a la arcada
 

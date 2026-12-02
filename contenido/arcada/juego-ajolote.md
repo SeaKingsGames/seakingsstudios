@@ -1,5 +1,6 @@
 ---
 nombre: El Juego del Ajolote
+tituloSeo: "El Juego del Ajolote online gratis"
 orden: 11
 archivo: juego-ajolote
 genero: Juego de mesa
