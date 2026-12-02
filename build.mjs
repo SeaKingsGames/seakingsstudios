@@ -575,14 +575,53 @@ function paginaJuego(j, { juegos, proyectos }) {
   return layout({ titulo: `${j.tituloSeo || `${j.nombre} online gratis`}: juega sin descargar`, descripcion: `${j.descripcion} Gratis, en español y sin descargar.`, ruta: `/arcada/${j.id}`, imagen: j.compartir || j.imagen, cuerpo, jsonld: [jsonMigas(mg), esquema], proyectos, app: true });
 }
 
-function paginaBitacora({ articulos, proyectos, proyectosPorId }) {
+// ---------------------------------------------------------------------
+//  Buscador de la bitácora: cada tarjeta lleva sus palabras (título,
+//  descripción, proyecto, subtítulos y las palabras más usadas del texto)
+//  y la página filtra mientras escribes. También encuentra tutoriales.
+// ---------------------------------------------------------------------
+const sinAcentos = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const VACIAS = new Set('the and que los las una del con por para como esta este esto estos estas pero porque cuando donde desde hasta entre sobre tiene tienen puede pueden cada todo todos toda todas otro otra otros otras sus ese esa eso esos esas muy mas menos tambien solo solos sola hace hacer hay que con por los las una unos unas del al lo le les se su tu tus ya asi aqui alli algo nada sin son ser fue era has han hemos mismo misma quien cual cuales'.split(' '));
+function palabrasClave(item, p) {
+  const titulos = (item.cuerpo || '').match(/^#{2,3} .*$/gm) || [];
+  const cuenta = new Map();
+  for (const w of sinAcentos((item.cuerpo || '').replace(/<[^>]*>|\]\([^)]*\)|[#*_>`|]/g, ' ')).match(/[a-z0-9ñ]{3,}/g) || []) if (!VACIAS.has(w)) cuenta.set(w, (cuenta.get(w) || 0) + 1);
+  const frecuentes = [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, 220).map(([w]) => w);
+  return sinAcentos([item.titulo, item.descripcion, p && p.nombre, ...titulos.map((t) => t.replace(/^#+ /, '')), ...frecuentes].filter(Boolean).join(' '));
+}
+const conBusqueda = (html, texto) => html.replace(/^<article class="([^"]*)"/, (m, c) => `<article class="${c}" data-buscar="${esc(texto)}"`);
+
+function paginaBitacora({ articulos, proyectos, proyectosPorId, tutoriales = [] }) {
   const mg = [{ texto: 'Inicio', url: '/' }, { texto: 'Bitácora', url: '/bitacora' }];
   const cuerpo = `<div class="envoltura">${migas(mg)}
 <header class="cab-pagina"><p class="ceja">Guías, tutoriales y notas</p><h1>Bitácora</h1>
 <p class="entrada">Explicamos cómo se juegan y cómo se usan nuestros proyectos, contamos de dónde salen sus ideas y avisamos qué hay de nuevo. Todo lo escribimos nosotros.</p></header>
-<div class="rejilla-notas rejilla-notas--lista">${articulos.map((a) => tarjetaArticulo(a, proyectosPorId)).join('')}</div>
+<form class="buscador" role="search" action="/bitacora" onsubmit="return false">
+  <label for="buscar">Buscar en la bitácora</label>
+  <div class="buscador-fila"><input id="buscar" name="q" type="search" placeholder="Por ejemplo: lip-sync, lotería, instalar, Trazo…" autocomplete="off" enterkeyhint="search"><button class="btn btn--borde" type="button" id="buscarBorrar" hidden>Borrar</button></div>
+  <p class="buscador-cuenta" id="buscarCuenta" aria-live="polite"></p>
+</form>
+<div class="rejilla-notas rejilla-notas--lista" id="notas">${articulos.map((a) => conBusqueda(tarjetaArticulo(a, proyectosPorId), palabrasClave(a, proyectosPorId[a.proyecto]))).join('')}</div>
+${tutoriales.length ? `<section class="buscador-videos" id="videos" hidden aria-labelledby="t-videos"><h2 id="t-videos">Tutoriales en video</h2><div class="rejilla-notas">${tutoriales.map((t) => conBusqueda(tarjetaTutorial(t, proyectosPorId), palabrasClave(t, proyectosPorId[t.proyecto]))).join('')}</div></section>` : ''}
+<p class="buscador-nada" id="buscarNada" hidden>No encontramos nada con esa palabra. Prueba con otra más corta o con el nombre del proyecto, o pregúntanos en el Discord.</p>
+<script>(function(){
+var q=document.getElementById('buscar'),b=document.getElementById('buscarBorrar'),c=document.getElementById('buscarCuenta'),n=document.getElementById('buscarNada'),v=document.getElementById('videos');
+var notas=[].slice.call(document.querySelectorAll('#notas [data-buscar]')),vids=[].slice.call(document.querySelectorAll('#videos [data-buscar]'));
+var norm=function(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();};
+function filtrar(){
+  var t=norm(q.value).trim(),ps=t.split(/[^a-z0-9ñ]+/).filter(function(w){return w.length>1;});
+  var ok=function(el){var d=' '+el.getAttribute('data-buscar');return ps.every(function(w){return d.indexOf(' '+w)>-1||d.indexOf(w)>-1&&w.length>3;});};
+  var a=0,k=0;notas.forEach(function(el){var s=!ps.length||ok(el);el.hidden=!s;if(s)a++;});
+  vids.forEach(function(el){var s=ps.length&&ok(el);el.hidden=!s;if(s)k++;});
+  if(v) v.hidden=!k;b.hidden=!q.value;n.hidden=!ps.length||a+k>0;
+  c.textContent=ps.length?(a?a+(a===1?' nota':' notas'):'Ninguna nota')+(k?' y '+k+(k===1?' tutorial':' tutoriales'):'')+' con «'+q.value.trim()+'»':'';
+  try{var u=new URL(location.href);if(q.value.trim())u.searchParams.set('q',q.value.trim());else u.searchParams.delete('q');history.replaceState(null,'',u);}catch(e){}
+}
+q.addEventListener('input',filtrar);b.addEventListener('click',function(){q.value='';filtrar();q.focus();});
+var ini=new URLSearchParams(location.search).get('q');if(ini){q.value=ini;filtrar();}
+})();</script>
 ${SITIO.discord ? `<div class="bloque-final">${bloqueDiscord({ texto: '¿Te quedó una duda después de leer una guía o quieres proponer una nota? Platícalo con nosotros y con otros jugadores en nuestro Discord.' })}</div>` : ''}</div>`;
-  return layout({ titulo: 'Bitácora', descripcion: 'Guías, tutoriales y notas de SeaKingsStudios sobre Arte o Cringe, Cartas del Quinto Sol, Bocón Estudio y la arcada.', ruta: '/bitacora', cuerpo, jsonld: [jsonMigas(mg)], proyectos });
+  return layout({ titulo: 'Bitácora', descripcion: 'Guías, tutoriales y notas de SeaKingsStudios sobre Arte o Cringe, Cartas del Quinto Sol, Bocón Estudio, Trazo y la arcada. Busca por palabra clave.', ruta: '/bitacora', cuerpo, jsonld: [jsonMigas(mg)], proyectos });
 }
 
 function paginaArticulo(a, { articulos, proyectos, proyectosPorId }) {

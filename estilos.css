@@ -452,3 +452,16 @@ a.carta:nth-child(even):hover { transform: rotate(1.2deg) translateY(-4px); }
 .grupo-tutoriales h2 a { color: inherit; }
 .serie { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .serie .btn { white-space: normal; text-align: left; }
+
+/* Buscador de la bitácora */
+.buscador { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: -8px 0 26px; max-width: 640px; }
+.buscador-fila .btn { flex: none; }
+.buscador label { font-weight: 700; }
+.buscador-fila { display: flex; gap: 10px; }
+.buscador input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 16px; font: inherit; font-size: 1.05rem; color: var(--espuma); background: var(--agua-2); border: 2px solid var(--linea); border-radius: 12px; }
+.buscador input:focus-visible { outline: 3px solid var(--menta); outline-offset: 2px; border-color: var(--menta); }
+.buscador input::placeholder { color: var(--niebla); }
+.buscador-cuenta { min-height: 1.4em; margin: 0; color: var(--niebla); font-size: .95rem; }
+.buscador-videos { margin-top: 34px; }
+.buscador-nada { color: var(--niebla); max-width: 56ch; }
+.nota[hidden] { display: none; }
