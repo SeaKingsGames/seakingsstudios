@@ -450,3 +450,5 @@ a.carta:nth-child(even):hover { transform: rotate(1.2deg) translateY(-4px); }
 .tutorial-dur { position: absolute; right: 8px; bottom: 8px; background: rgba(10, 33, 41, .85); color: #fff; font-size: .8rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
 .grupo-tutoriales { margin-block: 10px 34px; }
 .grupo-tutoriales h2 a { color: inherit; }
+.serie { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.serie .btn { white-space: normal; text-align: left; }

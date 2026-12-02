@@ -6,6 +6,8 @@ descripcion: Una o dos frases de lo que aprende quien vea el video.
 fecha: 2026-12-01
 proyecto: bocon-estudio
 duracion: "1:30"
+orden: 1                       # opcional: el número del tutorial en la serie
+subido: 2026-11-19             # opcional: el día que se subió el video a YouTube
 video:
   # Usa UNA de estas tres:
   youtube: ID_DEL_VIDEO          # lo que va después de watch?v= o de youtu.be/

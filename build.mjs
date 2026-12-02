@@ -660,7 +660,9 @@ function paginaTutorial(t, { tutoriales, proyectos, proyectosPorId }) {
   const { html } = markdown(t.cuerpo);
   const p = proyectosPorId[t.proyecto];
   const mg = [{ texto: 'Inicio', url: '/' }, { texto: 'Tutoriales', url: '/tutoriales' }, { texto: t.titulo, url: `/tutoriales/${t.id}` }];
-  const mas = tutoriales.filter((o) => o.id !== t.id).sort((a, b) => (b.proyecto === t.proyecto) - (a.proyecto === t.proyecto)).slice(0, 3);
+  const delProyecto = tutoriales.filter((o) => o.proyecto === t.proyecto), pos = delProyecto.indexOf(t);
+  const siguiente = delProyecto[pos + 1], anterior = delProyecto[pos - 1];
+  const mas = tutoriales.filter((o) => o.id !== t.id && o !== siguiente).sort((a, b) => (b.proyecto === t.proyecto) - (a.proyecto === t.proyecto)).slice(0, 3);
   const cuerpo = `<div class="envoltura">${migas(mg)}</div>
 <article class="envoltura articulo">
   <header class="cab-articulo">
@@ -670,6 +672,7 @@ function paginaTutorial(t, { tutoriales, proyectos, proyectosPorId }) {
   </header>
   ${reproductor(t)}
   <div class="contenido">${html}</div>
+  ${siguiente || anterior ? `<nav class="serie" aria-label="Más de esta serie">${anterior ? `<a class="btn btn--borde" href="/tutoriales/${anterior.id}">← ${esc(anterior.titulo)}</a>` : ''}${siguiente ? `<a class="btn btn--principal" href="/tutoriales/${siguiente.id}">Sigue: ${esc(siguiente.titulo)} →</a>` : ''}</nav>` : ''}
   ${bloqueDiscord({ ceja: 'Comunidad', titulo: '¿Te quedó una duda?', texto: p ? `Pregunta en nuestro Discord o comparte lo que hiciste con ${p.nombre}.` : 'Pregunta en nuestro Discord.' })}
   ${p ? `<aside class="caja-proyecto"><div><p class="ceja">Sobre el proyecto</p><h2>${esc(p.nombre)}</h2><p>${esc(p.resumen)}</p></div><a class="btn btn--principal" href="${p.ruta}">Ver ${esc(p.nombre)}</a></aside>` : ''}
   ${anuncio('final')}
@@ -677,7 +680,7 @@ function paginaTutorial(t, { tutoriales, proyectos, proyectosPorId }) {
 ${mas.length ? `<div class="envoltura extras"><section aria-labelledby="t-mas"><h2 id="t-mas">Más tutoriales</h2><div class="rejilla-notas">${mas.map((o) => tarjetaTutorial(o, proyectosPorId)).join('')}</div></section></div>` : ''}`;
   const v = t.video || {};
   const video = {
-    '@context': 'https://schema.org', '@type': 'VideoObject', name: t.titulo, description: t.descripcion, uploadDate: iso(t.fecha), inLanguage: 'es',
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: t.titulo, description: t.descripcion, uploadDate: iso(t.subido || t.fecha), inLanguage: 'es',
     thumbnailUrl: [/^https?:/.test(miniaturaTutorial(t)) ? miniaturaTutorial(t) : urlAbs(miniaturaTutorial(t))],
     ...(duracionIso(t.duracion) ? { duration: duracionIso(t.duracion) } : {}),
     ...(v.youtube ? { embedUrl: `https://www.youtube.com/embed/${v.youtube}` } : {}),
@@ -861,7 +864,9 @@ function construir(galeria = []) {
     .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
   const articulos = leerCarpeta('bitacora').filter((a) => !a.borrador).sort((a, b) => iso(b.fecha).localeCompare(iso(a.fecha)));
   const paginas = leerCarpeta('paginas');
-  const tutoriales = leerCarpeta('tutoriales').filter((t) => !t.borrador).sort((a, b) => iso(b.fecha).localeCompare(iso(a.fecha)));
+  // en orden de serie (orden: 1, 2, 3…) y luego del más nuevo al más viejo
+  const tutoriales = leerCarpeta('tutoriales').filter((t) => !t.borrador)
+    .sort((a, b) => (a.orden ?? 999) - (b.orden ?? 999) || iso(b.fecha).localeCompare(iso(a.fecha)));
   // el menú muestra Tutoriales en cuanto hay al menos uno
   if (tutoriales.length && !SITIO.menu.some((m) => m.url === '/tutoriales')) SITIO.menu.splice(Math.max(0, SITIO.menu.findIndex((m) => m.url === '/bitacora') + 1), 0, { texto: 'Tutoriales', url: '/tutoriales' });
   const proyectosPorId = Object.fromEntries(proyectos.map((p) => [p.id, p]));
