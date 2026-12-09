@@ -52,6 +52,8 @@ historial:
     texto: Llegan ocho juegos más (Lotería, Solitario, Dominó, Sudoku, Ajolote Volador, Batalla Naval, Serpientes y Escaleras y El Juego del Ajolote), el Ahorcado estrena palabra del día, contrarreloj y retos por link, y la arcada se puede instalar en el celular.
   - fecha: 2026-10-31
     texto: Llega el Solitario Spider, cada juego estrena su ilustración, hay efectos y celebraciones en todos los juegos, y los juegos de tablero tienen animaciones y casillas ilustradas.
+  - fecha: 2026-12-08
+    texto: La Sopa de letras se renueva con sopa del día y racha, se puede marcar tocando la primera y la última letra, tiene pausa y guarda la partida sola. El menú de la arcada estrena buscador y los dos retos del día.
 esquema:
   tipo: VideoGame
   genero: Juegos casuales

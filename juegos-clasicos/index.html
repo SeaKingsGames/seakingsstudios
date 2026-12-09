@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SeaKings">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="Arcada de juegos clásicos en español: Lotería, Dominó, Solitario, Sudoku, Ahorcado con palabra del día, Batalla Naval, Serpientes y Escaleras, Buscaminas, 2048 y más. Gratis y sin internet.">
+<meta name="description" content="Arcada de juegos clásicos en español: Lotería, Dominó, Solitario, Sudoku, Ahorcado y Sopa de letras con reto del día, Batalla Naval, Serpientes y Escaleras, Buscaminas, 2048 y más. Gratis y sin internet.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SeaKingsGames · Juegos clásicos gratis">
 <meta property="og:description" content="Lotería, Dominó, Solitario, Sudoku, Ahorcado con palabra del día, Batalla Naval y más. Gratis, en español y sin internet.">
@@ -154,17 +154,21 @@
   .pill.new{background:rgba(255,107,107,.2);color:var(--coral)}
 
   /* ---------- PALABRA DEL DÍA ---------- */
+  .dailies{display:grid;grid-template-columns:1fr;gap:12px;max-width:844px;margin:0 auto 6px}
+  @media (min-width:640px){.dailies{grid-template-columns:1fr 1fr}}
   .daily{
-    display:flex;align-items:center;gap:14px;max-width:844px;margin:0 auto 6px;padding:16px 18px;border-radius:22px;text-decoration:none;
+    display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;text-decoration:none;
     background:linear-gradient(135deg,#ffd864 0%,#e0a020 100%);color:#3a2400;
-    box-shadow:0 6px 0 var(--gold-deep),0 14px 30px rgba(0,0,0,.35);transition:transform .1s;
+    box-shadow:0 6px 0 var(--gold-deep),0 14px 30px rgba(0,0,0,.35);transition:transform .1s,filter .15s;
   }
+  .daily.sopa{background:linear-gradient(135deg,#6ff3e2 0%,#18a596 100%);color:#032b27;box-shadow:0 6px 0 #0e6e64,0 14px 30px rgba(0,0,0,.35)}
+  @media (hover:hover){.daily:hover{filter:brightness(1.06)}}
   .daily:active{transform:translateY(3px)}
   .daily.done{background:linear-gradient(135deg,#6fd8a9 0%,#2f9e74 100%);color:#062b1b;box-shadow:0 6px 0 #22704f,0 14px 30px rgba(0,0,0,.35)}
   .daily .d-ico{font-size:40px;line-height:1}
   .daily .d-tag{font-size:11px;font-weight:700;letter-spacing:2px;opacity:.75}
-  .daily .d-title{font-family:'Bagel Fat One',sans-serif;font-size:22px;line-height:1.15;margin:2px 0}
-  .daily .d-sub{font-size:13px;font-weight:600;opacity:.85}
+  .daily .d-title{font-family:'Bagel Fat One',sans-serif;font-size:21px;line-height:1.15;margin:2px 0}
+  .daily .d-sub{font-size:13px;font-weight:600;opacity:.85;line-height:1.3}
   .daily .play{margin-left:auto;flex-shrink:0;background:rgba(255,255,255,.45);color:inherit;box-shadow:none}
   .daily-wrap{padding:4px 18px 0}
 
@@ -179,6 +183,23 @@
   .recent a span{font-size:22px}
   .card-rec{margin-top:8px;font-size:12px;font-weight:600;color:var(--cyan)}
   .card.hide{display:none}
+  .search{position:relative;margin:0 2px 12px}
+  .search input{
+    width:100%;padding:12px 40px 12px 42px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:#fff;font-family:inherit;font-size:15px;font-weight:500;outline:none;transition:border-color .15s,background .15s;
+  }
+  .search input::placeholder{color:var(--text-dim)}
+  .search input:focus{border-color:var(--gold);background:rgba(255,255,255,.09)}
+  .search .s-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.7;pointer-events:none}
+  .search .s-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:13px;cursor:pointer;display:none}
+  .search.has .s-clear{display:block}
+  .empty{display:none;text-align:center;color:var(--text-dim);padding:30px 10px;font-size:15px;font-weight:500}
+  .empty.show{display:block}
+  .empty b{display:block;font-size:34px;margin-bottom:6px}
+  .count{font-family:'Fredoka',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;color:var(--text-dim);padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.07)}
+  @media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(0,0,0,.4),0 0 0 1px rgba(255,200,58,.25)}}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px}
+  .card:focus-visible{border-radius:22px}
 
   /* ---------- REDES ---------- */
   .social{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 16px;max-width:600px}
@@ -268,7 +289,7 @@
 
 <div class="bg-fx"></div>
 
-<button class="sound-toggle" id="sound-toggle" title="Audio">🔊</button>
+<button class="sound-toggle" id="sound-toggle" title="Sonido" aria-label="Sonido">🔊</button>
 
 <header>
   <div class="crown">👑</div>
@@ -281,11 +302,18 @@
 <div class="ad-leaderboard" id="ad-top"></div>
 
 <div class="daily-wrap">
-  <a class="daily" id="daily" href="ahorcado.html?modo=diaria">
-    <div class="d-ico">📅</div>
-    <div><div class="d-tag" id="d-tag">🪢 AHORCADO DEL DÍA</div><div class="d-title" id="d-title">¡Ya salió la de hoy!</div><div class="d-sub" id="d-sub">La misma para todos y solo un intento. ¿La sacas?</div></div>
-    <div class="play">▶</div>
-  </a>
+  <div class="dailies">
+    <a class="daily" id="daily" href="ahorcado.html?modo=diaria">
+      <div class="d-ico">🪢</div>
+      <div><div class="d-tag" id="d-tag">AHORCADO DEL DÍA</div><div class="d-title" id="d-title">¡Ya salió la de hoy!</div><div class="d-sub" id="d-sub">La misma para todos y solo un intento. ¿La sacas?</div></div>
+      <div class="play">▶</div>
+    </a>
+    <a class="daily sopa" id="daily-sopa" href="sopa-letras.html?modo=diaria">
+      <div class="d-ico">🔍</div>
+      <div><div class="d-tag" id="ds-tag">SOPA DEL DÍA</div><div class="d-title" id="ds-title">¡Ya salió la de hoy!</div><div class="d-sub" id="ds-sub">La misma sopa para todos. ¿En cuánto la resuelves?</div></div>
+      <div class="play">▶</div>
+    </a>
+  </div>
 </div>
 
 <section id="recent-sec" hidden>
@@ -294,9 +322,11 @@
 </section>
 
 <section>
-  <h2 class="section-title">Juegos</h2>
-  <div class="chips" id="filters"></div>
+  <h2 class="section-title">Juegos <span class="count" id="games-count"></span></h2>
+  <div class="search" id="search"><span class="s-ico">🔎</span><input id="search-input" type="search" placeholder="Buscar un juego…" aria-label="Buscar un juego" autocomplete="off" enterkeyhint="search"><button class="s-clear" id="search-clear" aria-label="Borrar búsqueda">✕</button></div>
+  <div class="chips" id="filters" role="toolbar" aria-label="Filtrar juegos"></div>
   <div class="grid" id="games-grid"></div>
+  <div class="empty" id="empty"><b>🤔</b>No encontramos ese juego. Prueba con otra palabra.</div>
 
   <!-- Medium rectangle entre juegos y footer -->
   <div class="ad-rectangle">
@@ -339,8 +369,9 @@
    ===================================================== */
 
 /* ---------- AUDIO ---------- */
-const Audio = {
-  ctx:null, enabled:true,
+// el sonido se recuerda igual que en los juegos (misma llave sk-sound)
+const Sfx = {
+  ctx:null, enabled:(() => { try { return localStorage.getItem('sk-sound') !== '0'; } catch(e) { return true; } })(),
   init(){ if(this.ctx) return; try{ this.ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} },
   tone(f,d=.08,t='triangle',v=.1){
     if(!this.enabled||!this.ctx) return;
@@ -355,15 +386,16 @@ const Audio = {
   },
   hover(){ this.tone(900,.04,'sine',.06); },
   click(){ this.tone(660,.06,'triangle',.1); setTimeout(()=>this.tone(990,.07,'triangle',.1),40); },
-  toggle(){ this.tone(this.enabled?780:520,.1,'sine',.12); },
 };
 
 const soundBtn = document.getElementById('sound-toggle');
+soundBtn.textContent = Sfx.enabled ? '🔊' : '🔇';
 soundBtn.onclick = () => {
-  Audio.init();
-  Audio.enabled = !Audio.enabled;
-  soundBtn.textContent = Audio.enabled ? '🔊' : '🔇';
-  Audio.toggle();
+  Sfx.init();
+  Sfx.enabled = !Sfx.enabled;
+  try { localStorage.setItem('sk-sound', Sfx.enabled ? '1' : '0'); } catch(e) {}
+  soundBtn.textContent = Sfx.enabled ? '🔊' : '🔇';
+  Sfx.tone(Sfx.enabled ? 780 : 520, .1, 'sine', .12);
 };
 
 /* ---------- ADS ---------- */
@@ -447,9 +479,9 @@ const GAMES = [
   { id:'2048', title:'2048', desc:'Desliza y une números iguales hasta llegar a 2048. Tableros de 3×3 a 6×6 y deshacer.',
     art:'🔢', artClass:'art-2048', href:'2048.html', badge:'JUGAR', tags:['puzzle'],
     rec: () => { const n = maxOf('sk-2048-tile-'); return n ? `🔢 Tu mejor ficha: ${n}` : ''; } },
-  { id:'sopa', title:'Sopa de letras', desc:'Encuentra las palabras escondidas. 33 temas y modo "solo pistas" para retarte de verdad.',
-    art:'🔍', artClass:'art-sopa', href:'sopa-letras.html', badge:'JUGAR', tags:['palabras'],
-    rec: () => { const n = countOf('sk-sopa-rec-'); return n ? `🏆 ${plural(n, 'récord', 'récords')}` : ''; } },
+  { id:'sopa', title:'Sopa de letras', desc:'Sopa del día, 33 temas y modo "solo pistas". Arrastra o toca la primera y la última letra.',
+    art:'🔍', artClass:'art-sopa', href:'sopa-letras.html', badge:'POPULAR', tags:['palabras'],
+    rec: () => { const s = lsJson('sk-sopa-stats', null); if (s && s.won) return `🧩 ${plural(s.won, 'sopa resuelta', 'sopas resueltas')}`; const n = countOf('sk-sopa-rec-'); return n ? `🏆 ${plural(n, 'récord', 'récords')}` : ''; } },
   { id:'conecta4', title:'Conecta 4', desc:'Junta 4 fichas en línea. Contra la compu en 3 niveles o con un amigo en el mismo celular.',
     art:'🔴', artClass:'art-c4', href:'conecta4.html', badge:'JUGAR', tags:['duelo', 'puzzle'],
     rec: () => { const n = sumOf('sk-c4-wins-'); return n ? `🏆 ${plural(n, 'victoria', 'victorias')} contra la compu` : ''; } },
@@ -476,7 +508,7 @@ const GAMES = [
 /* ---------- RENDER ---------- */
 const grid = document.getElementById('games-grid');
 function goTo(g, e){
-  Audio.init(); Audio.click();
+  Sfx.init(); Sfx.click();
   try {
     const r = lsJson('sk-recent', []).filter(id => id !== g.id); r.unshift(g.id);
     localStorage.setItem('sk-recent', JSON.stringify(r.slice(0, 6)));
@@ -500,23 +532,47 @@ GAMES.forEach(g => {
         <div class="play">▶</div>
       </div>
     </div>`;
-  a.addEventListener('mouseenter', () => { Audio.init(); Audio.hover(); });
+  a.addEventListener('mouseenter', () => { Sfx.init(); Sfx.hover(); });
   a.addEventListener('click', e => goTo(g, e));
   grid.appendChild(a);
 });
 
-/* filtros */
-const filtersEl = document.getElementById('filters');
-let filter = 'todos';
+/* filtros y buscador */
+const filtersEl = document.getElementById('filters'), searchEl = document.getElementById('search'), searchIn = document.getElementById('search-input');
+const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let filter = 'todos', query = '';
+document.getElementById('games-count').textContent = `${GAMES.length}`;
+const cards = [...grid.querySelectorAll('.card')];
+// palabras extra para que el buscador encuentre lo que la gente escribe
+const KW = { tuercas:'tornillos ordenar colores', ahorcado:'palabras adivinar', loteria:'cartas baraja mexicana', solitario:'cartas baraja klondike', spider:'cartas baraja arana',
+  domino:'fichas', sudoku:'numeros', ajolote:'flappy volar', naval:'barcos', serpientes:'dados escaleras', 'juego-ajolote':'oca dados', buscaminas:'minas bombas',
+  '2048':'numeros', sopa:'palabras buscar letras', conecta4:'cuatro en linea fichas', gato:'tres en raya tic tac toe', memoria:'pares parejas cartas', snake:'serpiente viborita',
+  numpuz:'deslizante numeros', tower:'torre bloques', smash:'ladrillos breakout arkanoid' };
+cards.forEach((c, i) => { const g = GAMES[i]; c.dataset.q = norm(`${g.title} ${g.desc} ${KW[g.id] || ''}`); });
+function applyFilters(){
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  let shown = 0;
+  cards.forEach(c => {
+    const ok = (filter === 'todos' || c.dataset.tags.split(' ').includes(filter)) && words.every(w => c.dataset.q.includes(w));
+    c.classList.toggle('hide', !ok); if (ok) shown++;
+  });
+  // el destacado solo ocupa todo el ancho cuando se ven todos los juegos
+  cards.forEach(c => c.classList.toggle('feature', filter === 'todos' && !words.length && GAMES[cards.indexOf(c)].feature === true));
+  document.getElementById('empty').classList.toggle('show', !shown);
+  searchEl.classList.toggle('has', !!query);
+}
 FILTERS.forEach(([k, label]) => {
   const b = document.createElement('button'); b.className = 'chip' + (k === filter ? ' on' : ''); b.textContent = label;
+  b.setAttribute('aria-pressed', k === filter);
   b.onclick = () => {
-    Audio.init(); Audio.hover(); filter = k;
-    filtersEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
-    grid.querySelectorAll('.card').forEach(c => c.classList.toggle('hide', k !== 'todos' && !c.dataset.tags.split(' ').includes(k)));
+    Sfx.init(); Sfx.hover(); filter = k;
+    filtersEl.querySelectorAll('.chip').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); });
+    applyFilters();
   };
   filtersEl.appendChild(b);
 });
+searchIn.addEventListener('input', () => { query = searchIn.value; applyFilters(); });
+document.getElementById('search-clear').onclick = () => { searchIn.value = ''; query = ''; applyFilters(); searchIn.focus(); };
 
 /* sigue jugando */
 (() => {
@@ -532,25 +588,42 @@ FILTERS.forEach(([k, label]) => {
   document.getElementById('recent-sec').hidden = false;
 })();
 
-/* palabra del día */
+/* retos del día: Ahorcado y Sopa de letras */
 (() => {
   const ds = new Date().toLocaleDateString('en-CA', { timeZone:'America/Mexico_City' });
   const [y, m, d] = ds.split('-').map(Number);
-  const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 9, 30)) / 86400000) + 1;
-  const res = lsJson('sk-ah-daily-' + ds, null), streak = lsJson('sk-ah-dstreak', null);
-  document.getElementById('d-tag').textContent = `🪢 AHORCADO DEL DÍA #${n}`;
+  const num = start => Math.round((Date.UTC(y, m - 1, d) - start) / 86400000) + 1;
+  const prev = new Date(Date.UTC(y, m - 1, d) - 86400000).toISOString().slice(0, 10);
+  const racha = k => { const s = lsJson(k, null); return s && (s.last === ds || s.last === prev) ? s.cur : 0; };
+  const $ = id => document.getElementById(id);
+
+  const res = lsJson('sk-ah-daily-' + ds, null), ra = racha('sk-ah-dstreak');
+  $('d-tag').textContent = `AHORCADO DEL DÍA #${num(Date.UTC(2026, 9, 30))}`;
   if (res) {
-    document.getElementById('daily').classList.add('done');
-    document.getElementById('d-title').textContent = res.won ? '✅ ¡Ya la resolviste!' : '💀 Hoy no salió';
-    document.getElementById('d-sub').textContent = `Mañana sale otra${streak && streak.cur > 1 && streak.last === ds ? ` · 🔥 llevas ${streak.cur} días` : ''}. Toca para ver tu resultado.`;
-  }
-  document.getElementById('daily').addEventListener('click', () => { Audio.init(); Audio.click(); });
+    $('daily').classList.add('done');
+    $('d-title').textContent = res.won ? '✅ ¡Ya la resolviste!' : '💀 Hoy no salió';
+    $('d-sub').textContent = `Mañana sale otra${ra > 1 ? ` · 🔥 llevas ${ra} días` : ''}. Toca para ver tu resultado.`;
+  } else if (ra) $('d-sub').textContent = `🔥 Llevas ${ra} ${ra === 1 ? 'día' : 'días'}. Solo un intento, ¿la sacas?`;
+
+  const sopa = lsJson('sk-sopa-daily-' + ds, null), prog = lsJson('sk-sopa-dpartida', null), rs = racha('sk-sopa-dstreak');
+  $('ds-tag').textContent = `SOPA DEL DÍA #${num(Date.UTC(2026, 11, 8))}`;
+  if (sopa) {
+    $('daily-sopa').classList.add('done');
+    const t = Math.round(sopa.time || 0);
+    $('ds-title').textContent = `✅ En ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    $('ds-sub').textContent = `Mañana sale otra${rs > 1 ? ` · 🔥 llevas ${rs} días` : ''}. Toca para compartir tu tiempo.`;
+  } else if (prog && prog.daily === ds && Array.isArray(prog.words)) {
+    $('ds-title').textContent = '¡Te faltan unas!';
+    $('ds-sub').textContent = `Vas en ${prog.words.filter(w => w.done).length}/${prog.words.length}. Toca para seguir.`;
+  } else if (rs) $('ds-sub').textContent = `🔥 Llevas ${rs} ${rs === 1 ? 'día' : 'días'}. ¡No rompas tu racha!`;
+
+  ['daily', 'daily-sopa'].forEach(id => $(id).addEventListener('click', () => { Sfx.init(); Sfx.click(); }));
 })();
 
 /* compartir la arcada */
 document.getElementById('btn-share-arcade').onclick = async () => {
-  Audio.init(); Audio.click();
-  const text = '🕹️ Juegos clásicos gratis en español: Ahorcado con palabra del día, Buscaminas, 2048, Sopa de letras y más.';
+  Sfx.init(); Sfx.click();
+  const text = '🕹️ Juegos clásicos gratis en español: Ahorcado y Sopa de letras con reto del día, Lotería, Dominó, Solitario, Sudoku y más.';
   const url = location.href.split('#')[0].split('?')[0];
   try { if (navigator.share) { await navigator.share({ text, url }); return; } } catch(e) { return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); alert('Link copiado'); } catch(e) {}
