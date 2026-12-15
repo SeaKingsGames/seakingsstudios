@@ -6,7 +6,7 @@
 export default {
   nombre: 'SeaKingsStudios',
   dominio: 'https://www.seakingsstudios.com',
-  descripcion: 'Estudio independiente mexicano de juegos para navegador, celular y PC: Arte o Cringe, Cartas del Quinto Sol, Bocón Estudio y una arcada de juegos clásicos.',
+  descripcion: 'Estudio independiente mexicano de juegos para navegador, celular y PC: Arte o Cringe, Cartas del Quinto Sol, Chibiverso, Bocón Estudio y una arcada de juegos clásicos.',
   lugar: 'Estado de México, México',
   responsable: 'Omar Medina Zambrano',
   correo: 'seakingsgames@gmail.com',
