@@ -1001,4 +1001,5 @@ Racha {0} | Streak {0} | Série {0} | Sequência {0}
 Ahorcado · {0} "{1}" en {2} · Racha {3} | Hangman · {0} "{1}" in {2} · Streak {3} | Le Pendu · {0} "{1}" en {2} · Série {3} | Forca · {0} "{1}" em {2} · Sequência {3}
 "{0}" en {1} | "{0}" in {1} | « {0} » en {1} | "{0}" em {1}
 Sopa de letras {0} ({1}): {2} palabras en {3} | Word Search {0} ({1}): {2} words in {3} | Mots Mêlés {0} ({1}) : {2} mots en {3} | Caça-Palavras {0} ({1}): {2} palavras em {3}
+Vas en {0} · {1}. Toca para seguir. | You're at {0} · {1}. Tap to continue. | Tu en es à {0} · {1}. Touche pour continuer. | Você está em {0} · {1}. Toque para continuar.
 `);

@@ -34,7 +34,7 @@ ficha:
   Plataformas:
     - PC, en el navegador
     - Android (próximamente en Google Play)
-  Idioma: Español
+  Idiomas: Español, inglés, francés y portugués
   Hecho con: Phaser, Colyseus y arte en SVG hecho con código
 preguntas:
   - p: ¿Cuesta algo?

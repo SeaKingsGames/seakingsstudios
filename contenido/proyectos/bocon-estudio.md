@@ -32,7 +32,7 @@ ficha:
     - Funciona sin internet una vez instalado
   Exporta: Video MP4, GIF animado y cuadros PNG sin fondo
   Formatos: 16:9 horizontal, 9:16 vertical y 1:1 cuadrado
-  Idioma: Español
+  Idiomas: Español, inglés, francés y portugués
   Hecho con: HTML5, Canvas y Web Audio
 capturas:
   - imagen: /img/bocon-estudio/editor.webp

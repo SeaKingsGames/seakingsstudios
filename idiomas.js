@@ -48,7 +48,9 @@ window.SKI = (function () {
       if (lang === 'fr') v = v.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
       if (/\{\d\}/.test(k)) {
         var orden = [], re = k.replace(/[.*+?^$()[\]\\|]/g, '\\$&').replace(/\{(\d)\}/g, function (_, n) { orden.push(+n); return '(.+?)'; });
-        patrones.push({ re: new RegExp('^' + re + '$'), may: new RegExp('^' + re + '$', 'i'), v: v, orden: orden, peso: k.replace(/\{\d\}/g, '').length });
+        // la primera letra puede venir en mayúscula o minúscula
+        if (/^[a-zà-ÿ]/i.test(re)) re = '[' + re[0].toUpperCase() + re[0].toLowerCase() + ']' + re.slice(1);
+        patrones.push({ re: new RegExp('^' + re + '$'), may: new RegExp('^' + re + '$', 'i'), v: v, orden: orden, ini: k[0], punto: k.indexOf(' · ') >= 0, peso: k.replace(/\{\d\}/g, '').length - (k[0] === '{' ? 10 : 0) });
       } else { exacto.set(k, v); if (!sinCaja.has(k.toLowerCase())) sinCaja.set(k.toLowerCase(), v); }
     });
     patrones.sort(function (a, b) { return b.peso - a.peso; });
@@ -65,8 +67,12 @@ window.SKI = (function () {
     if (exacto.has(s)) return exacto.get(s);
     var b = sinCaja.get(s.toLowerCase()); if (b !== undefined) return caja(s, b);
     for (var i = 0; i < patrones.length; i++) {
-      var p = patrones[i], m = s.match(s === s.toUpperCase() ? p.may : p.re);
-      if (m) return (s === s.toUpperCase() && s !== s.toLowerCase() ? p.v.toUpperCase() : p.v).replace(/\{(\d)\}/g, function (_, d) { var x = m[p.orden.indexOf(+d) + 1]; return x === undefined ? '' : n < 4 ? frase(x, n + 1) : x; });
+      var p = patrones[i], m = !p.punto && s.indexOf(' · ') > 0 ? null : s.match(s === s.toUpperCase() ? p.may : p.re);
+      // lo que cambia no puede traer otra oración: esas se traducen por separado
+      if (m && m.slice(1).some(function (x) { return /; \S|[.!?…] ["¡¿«A-ZÁÉÍÓÚÑ]/.test(x) || /[^.][.;]$/.test(x); })) m = null;
+      if (m) { var v = (s === s.toUpperCase() && s !== s.toLowerCase() ? p.v.toUpperCase() : p.v).replace(/\{(\d)\}/g, function (_, d) { var x = m[p.orden.indexOf(+d) + 1]; return x === undefined ? '' : n < 7 ? frase(x, n + 1) : x; });
+        if (s[0] !== p.ini && p.ini.toLowerCase() === s[0].toLowerCase()) v = (s[0] === s[0].toUpperCase() ? v[0].toUpperCase() : v[0].toLowerCase()) + v.slice(1);
+        return v; }
     }
     return null;
   }
@@ -74,22 +80,30 @@ window.SKI = (function () {
   function frase(s, n) {
     if (!/[A-Za-zÀ-ÿ]{2}/.test(s)) return s;
     var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), c = m[2].replace(/\s+/g, ' ');
-    var r = buscar(c, n);
-    if (r === null) {
-      var q = c.match(/^([^A-Za-zÀ-ÿ0-9¡¿«"(]*)([\s\S]*?)([^A-Za-zÀ-ÿ0-9!?.)»…"%:]*)$/);
-      if (q && (q[1] || q[3])) { r = buscar(q[2], n); if (r !== null) r = q[1] + r + q[3]; }
-    }
+    var r = exacto.has(c) ? exacto.get(c) : null, q = c.match(/^([^A-Za-zÀ-ÿ0-9¡¿«"(]*)([\s\S]*?)([^A-Za-zÀ-ÿ0-9!?.)»…"%:]*)$/);
+    if (r === null && q && (q[1] || q[3]) && q[2]) { r = buscar(q[2], n); if (r !== null) r = q[1] + r + q[3]; }
+    if (r === null) r = buscar(c, n);
+    // «3 madera, 2 piedra»: cantidades y listas
+    if (r === null && (q = c.match(/^([×x+]?\d+ )(.+)$/))) { var u = frase(q[2], n + 1); if (u !== q[2]) r = q[1] + u; }
     if (r === null) ['\n', ' | ', ' · '].some(function (sep) {
       if (m[2].indexOf(sep) < 0) return false;
       r = m[2].split(sep).map(function (x) { return frase(x, n + 1); }).join(sep); return true;
     });
     // varias oraciones juntas: se traducen solo si se conocen todas
-    if (r === null) {
-      var o = c.match(/[^.!?…]+[.!?…]+(?= |$)/g);
-      if (o && o.length > 1 && o.join('').length === c.length) {
-        var tr = o.map(function (x) { return buscar(x.trim(), n + 1); });
+    if (r === null && n < 7) {
+      var o = c.match(/[^.!?…;]+[.!?…;]+(?= |$)/g);
+      if (o && o.join('').length === c.length) {
+        var tr = o.map(function (x) {
+          x = x.trim(); var y = o.length > 1 ? buscar(x, n + 1) : null; if (y !== null) return y;
+          y = x.match(/^(.*?)([.;]+)$/); if (!y) return null;
+          var z = buscar(y[1], n + 1); return z === null ? null : z + (lang === 'fr' && y[2] === ';' ? '\u00a0' : '') + y[2];
+        });
         if (tr.every(function (x) { return x !== null; })) r = tr.join(' ');
       }
+    }
+    if (r === null && c.indexOf(', ') > 0 && n < 6) {
+      var li = c.split(', '), lt = li.map(function (x) { return frase(x, n + 1); });
+      if (lt.every(function (x, i) { return x !== li[i]; })) r = lt.join(', ');
     }
     return r === null ? s : m[1] + r + m[3];
   }
@@ -152,7 +166,7 @@ window.SKI = (function () {
     }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
     // Textos que no están en la página: dibujos en canvas, avisos y mensajes para compartir
     var C = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
-    if (C) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = C[f]; C[f] = function () { arguments[0] = t(arguments[0]); return o.apply(this, arguments); }; });
+    if (C && !(yo && yo.hasAttribute('data-sin-canvas'))) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = C[f]; C[f] = function () { arguments[0] = t(arguments[0]); return o.apply(this, arguments); }; });
     ['alert', 'confirm', 'prompt'].forEach(function (f) { var o = window[f]; window[f] = function () { if (arguments.length) arguments[0] = t(arguments[0]); return o.apply(window, arguments); }; });
     if (window.Clipboard) { var w = Clipboard.prototype.writeText; Clipboard.prototype.writeText = function (x) { return w.call(this, String(x).length < 1500 ? t(String(x)) : x); }; }
     if (navigator.share) { var sh = navigator.share.bind(navigator); try { navigator.share = function (d) { d = Object.assign({}, d); if (d.text) d.text = t(d.text); if (d.title) d.title = t(d.title); return sh(d); }; } catch (e) {} }

@@ -35,7 +35,7 @@ ficha:
     - Android (APK)
     - Navegador en celular y PC
     - Google Play y Steam, más adelante
-  Idioma: Español
+  Idiomas: Español, inglés, francés y portugués
   Hecho con: TypeScript, Vite, Supabase y Vercel
 capturas:
   - imagen: /img/cartas-del-quinto-sol/duelo.webp
