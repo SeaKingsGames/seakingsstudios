@@ -325,7 +325,7 @@
   </div>
 </div>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    NUMPUZ · SeaKingsGames
@@ -438,6 +438,7 @@ function generateSolvable(n, steps){
 
 /* ---------- NUEVA PARTIDA ---------- */
 function newGame(){
+  SK.endRound();
   const cfg = SIZES[state.size];
   let result;
   // garantizar que no quede ya resuelto
@@ -572,9 +573,9 @@ function onTileClick(value){
   SFX.slide(450 + Math.min(state.moves*3, 300));
   updateTilePositions();
   // brillito cuando la ficha llega a su lugar correcto
-  if (window.SK && value === emptyIdx + 1) setTimeout(() => SK.fx.burst(state.tilesEls[value], { colors:['#ffd43b', '#fff'], n: 5, speed: 90, size: 4, g: 120, life: .35 }), 140);
+  if (window.SK && value === emptyIdx + 1) SK.later(() => SK.fx.burst(state.tilesEls[value], { colors:['#ffd43b', '#fff'], n: 5, speed: 90, size: 4, g: 120, life: .35 }), 140);
 
-  if (isSolved(state.tiles)) setTimeout(onWin, 320);
+  if (isSolved(state.tiles)) { state.finished = true; SK.later(onWin, 320, true); }
 }
 
 /* ---------- INPUT POR TECLADO Y SWIPE ---------- */
@@ -645,13 +646,13 @@ function onWin(){
   const isNewRec = !rec || state.elapsed < rec.time;
   if (isNewRec) {
     try{ localStorage.setItem(recKey, JSON.stringify({time:state.elapsed, moves:state.moves, date:Date.now()})); }catch(e){}
-    setTimeout(()=>SFX.newRec(), 700);
+    SK.later(()=>SFX.newRec(), 700);
   }
   $('win-time').textContent = fmtTime(state.elapsed);
   $('win-moves').textContent = state.moves;
   $('win-msg').textContent = `Puzzle ${SIZES[state.size].label} completado`;
   $('new-record-tag').style.display = isNewRec ? 'block' : 'none';
-  setTimeout(() => openModal('modal-win','ad-win',ADS.medium250), 800);
+  SK.later(() => openModal('modal-win','ad-win',ADS.medium250), 800);
 }
 
 function spawnConfetti(){
@@ -691,7 +692,7 @@ function showGoal(){
     el.classList.add('correct');
   }
   // restaurar al cabo de 1.5s
-  setTimeout(() => {
+  SK.later(() => {
     state.showingGoal = false;
     renderBoard();
     updateTilePositions();
@@ -701,6 +702,7 @@ function showGoal(){
 /* ---------- MEZCLAR ---------- */
 function shuffleAnimated(){
   if (state.showingGoal) return;
+  SK.endRound();
   SFX.shuffle();
   state.moves = 0;
   $('stat-moves').textContent = '0';
@@ -789,6 +791,7 @@ function closeModal(id){ $(id).classList.remove('active'); }
 
 /* ---------- MENÚ ---------- */
 function buildDiffMenu(){
+  SK.endRound();
   const list = $('diff-list');
   list.innerHTML = '';
   Object.entries(SIZES).forEach(([n,cfg]) => {

@@ -84,7 +84,7 @@
   <div class="board-wrap"><div class="board" id="board"><div class="col-hl" id="col-hl"></div></div></div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    CONECTA 4 · SeaKingsGames
@@ -132,6 +132,7 @@ function layout(){
 }
 addEventListener('resize', () => { if ($('game').classList.contains('active')) layout(); });
 function newRound(){
+  SK.endRound();
   st.b = Array.from({ length:R }, () => Array(C).fill(0));
   st.turn = st.starter; st.over = false; st.busy = false; st.moves = 0;
   const el = $('board'); el.querySelectorAll('.hole').forEach(h => h.remove());
@@ -161,7 +162,7 @@ function drop(c, who){
   disc.style.setProperty('--from', `-${fall}px`);
   disc.style.setProperty('--dt', `${Math.round(180 + r * 45)}ms`);
   holes[r * C + c].appendChild(disc);
-  setTimeout(() => {
+  SK.later(() => {
     sfx.tone(180 + r * 25, .07, 'triangle', .14);
     SK.fx.burst(holes[r * C + c], { colors: who === 1 ? ['#ff6b6b', '#fff'] : ['#ffd43b', '#fff'], n: 5, speed: 90, size: 4, g: 250, life: .35 });
     if (r === R - 1) SK.fx.shake($('board'), .15);
@@ -174,7 +175,7 @@ function play(c){
   const r = drop(c, st.turn);
   if (r === false) { sfx.bad(); return; }
   st.busy = true;
-  setTimeout(() => { st.busy = false; afterMove(r, c); }, 200 + r * 45);
+  SK.later(() => { st.busy = false; afterMove(r, c); }, 200 + r * 45);
 }
 function afterMove(r, c){
   const line = winLine(st.b, r, c);
@@ -185,10 +186,10 @@ function afterMove(r, c){
 }
 function cpuTurn(){
   st.busy = true; paintScore();
-  setTimeout(() => {
+  SK.later(() => {
     const c = bestMove(st.b, LEVELS[st.level]);
     const r = drop(c, 2);
-    setTimeout(() => { st.busy = false; afterMove(r, c); }, 200 + r * 45);
+    SK.later(() => { st.busy = false; afterMove(r, c); }, 200 + r * 45);
   }, 350 + Math.random() * 300);
 }
 function winLine(b, r, c){
@@ -267,7 +268,7 @@ function bestMove(board, lvl){
 function finish(winner, line){
   st.over = true; paintScore();
   st.starter = 3 - st.starter; // alterna quién empieza
-  if (line) line.forEach(([r, c], k) => { holes[r * C + c].querySelector('.disc')?.classList.add('win'); setTimeout(() => { SK.fx.sparkle(holes[r * C + c], { n: 8, speed: 150 }); sfx.tone(520 + k * 130, .08, 'triangle', .1); }, 200 + k * 110); });
+  if (line) line.forEach(([r, c], k) => { holes[r * C + c].querySelector('.disc')?.classList.add('win'); SK.later(() => { SK.fx.sparkle(holes[r * C + c], { n: 8, speed: 150 }); sfx.tone(520 + k * 130, .08, 'triangle', .1); }, 200 + k * 110); });
   if (winner) st.score[winner - 1]++;
   paintScore();
   const human = st.mode === 'cpu';
@@ -282,7 +283,7 @@ function finish(winner, line){
   else { emoji = winner === 1 ? '🔴' : '🟡'; title = `¡Ganó ${winner === 1 ? 'Rojo' : 'Amarillo'}!`; sfx.win(); }
   if (winner) $('status').textContent = title;
   const names = human ? ['TÚ', 'COMPU'] : ['ROJO', 'AMARILLO'];
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji, title, lose, celebrate: !!winner && !(human && winner === 2), text: `Marcador: ${st.score[0]} - ${st.score[1]}`,
     stats: [[st.score[0], names[0]], [st.score[1], names[1]]],
     share: human && winner === 1 ? { emoji:'🔴', title:'¡LE GANÉ A LA COMPU!', game:'Conecta 4', sub:`Nivel ${LEVELS[st.level].label}`, big:`${st.score[0]} - ${st.score[1]}`, stats:[[st.score[0], 'GANADAS'], [st.streak, 'RACHA']], text:`🔴 Le gané a la compu en Conecta 4 (${LEVELS[st.level].label}). Marcador ${st.score[0]}-${st.score[1]}\nJuega: SeaKingsGames`, file:'logro-conecta4' } : null,

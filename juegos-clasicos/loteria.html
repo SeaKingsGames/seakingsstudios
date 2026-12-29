@@ -108,7 +108,7 @@
   <div class="acts"><button class="btn-primary loteria-btn" id="btn-loteria">¡LOTERÍA!</button></div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    LOTERÍA · SeaKingsGames
@@ -195,6 +195,7 @@ function missing(cards, marked){
 
 /* ---------- PARTIDA ---------- */
 function start(){
+  SK.endRound();
   sfx.init(); sfx.tap();
   st.run++; clearTimeout(st.timer);
   Object.assign(st, { deck: shuffle([...CARDS.keys()]), called:new Set(), idx:0, mine: tabla(), marks:new Set(), paused:false, over:false, lock:0, last:[] });
@@ -310,11 +311,11 @@ $('btn-loteria').onclick = () => {
 };
 function win(){
   st.over = true; clearTimeout(st.timer); speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
-  speak('¡Lotería!'); sfx.win(); setTimeout(() => sfx.newRec(), 500);
+  speak('¡Lotería!'); sfx.win(); SK.later(() => sfx.newRec(), 500);
   $('btn-loteria').classList.remove('ready'); SK.fx.flash('#ffd43b', 220); SK.fx.emojiRain(['🫘', '🎴', '🎉', '⭐'], 36);
   const key = `sk-lot-wins-${pattern}`; SK.store.set(key, SK.store.get(key, 0) + 1);
   const total = Object.keys(PATTERNS).reduce((s, k) => s + SK.store.get(`sk-lot-wins-${k}`, 0), 0);
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji:'🎉', title:'¡LOTERÍA!', celebrate:'big', text:`Ganaste en ${PATTERNS[pattern].label.toLowerCase()} con ${st.idx} cartas cantadas`,
     stats:[[st.idx, 'CARTAS'], [total, 'VICTORIAS']],
     share:{ emoji:'🎴', title:'¡LOTERÍA!', game:'Lotería', sub: PATTERNS[pattern].label, big:`${st.idx} cartas`, stats:[[st.idx, 'CARTAS'], [total, 'VICTORIAS']], text:`🎴 ¡Grité LOTERÍA! (${PATTERNS[pattern].label}) a las ${st.idx} cartas\nJuega: SeaKingsGames`, file:'logro-loteria' },
@@ -328,7 +329,7 @@ function rivalWins(r){
   const extra = document.createElement('div');
   extra.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px auto;max-width:220px';
   r.cards.forEach((c, k) => { const d = document.createElement('div'); d.style.cssText = `font-size:22px;background:#fff8e7;border-radius:6px;padding:3px;position:relative;opacity:${r.marks.has(k) ? 1 : .45}`; d.textContent = CARDS[c][1]; extra.appendChild(d); });
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji:'😱', lose:true, title:`¡${r.name} gritó LOTERÍA!`, text:`Te ganó a las ${st.idx} cartas. Te faltaban ${missing(st.mine, st.marks)}.`, extra,
     buttons:[{ label:'Revancha →', onClick: start }, { label:'Cambiar juego', kind:'ghost', onClick: toMenu }],
   }), 600);

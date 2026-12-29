@@ -90,7 +90,7 @@
   <div class="board-wrap"><div class="board" id="board"></div></div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    GATO · SeaKingsGames
@@ -130,6 +130,7 @@ function layout(){ $('board').style.setProperty('--bw', Math.min(innerWidth - 40
 addEventListener('resize', () => { if ($('game').classList.contains('active')) layout(); });
 
 function newRound(){
+  SK.endRound();
   st.b = Array(9).fill(''); st.turn = st.starter; st.over = false; st.busy = false;
   const el = $('board'); el.innerHTML = '';
   for (let i = 0; i < 9; i++) { const d = document.createElement('div'); d.className = 'sq ghost'; d.dataset.i = i; d.onclick = () => humanPlay(i); el.appendChild(d); }
@@ -168,7 +169,7 @@ function after(){
 }
 function cpuTurn(){
   st.busy = true; paint();
-  setTimeout(() => { mark(cpuMove(), 'O'); st.busy = false; after(); }, 380 + Math.random() * 300);
+  SK.later(() => { mark(cpuMove(), 'O'); st.busy = false; after(); }, 380 + Math.random() * 300);
 }
 
 /* ---------- IA ---------- */
@@ -207,7 +208,7 @@ function finish(w){
     svg.setAttribute('class', 'winline'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
     svg.innerHTML = `<line x1="${x1 - dx}" y1="${y1 - dy}" x2="${x2 + dx}" y2="${y2 + dy}" vector-effect="non-scaling-stroke"/>`;
     board.appendChild(svg);
-    w.line.forEach((i, k) => setTimeout(() => { SK.fx.sparkle(board.children[i], { n: 8, speed: 140 }); sfx.tone(660 + k * 180, .08, 'triangle', .1); }, 250 + k * 120));
+    w.line.forEach((i, k) => SK.later(() => { SK.fx.sparkle(board.children[i], { n: 8, speed: 140 }); sfx.tone(660 + k * 180, .08, 'triangle', .1); }, 250 + k * 120));
   }
   const cpu = st.mode === 'cpu';
   let emoji, title, lose = false;
@@ -220,7 +221,7 @@ function finish(w){
   } else if (cpu) { emoji = '🤖'; title = 'Ganó la compu'; lose = true; sfx.lose(); }
   else { emoji = w.who === 'X' ? '❌' : '⭕'; title = `¡Ganó ${w.who}!`; sfx.win(); }
   $('status').textContent = title;
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji, title, lose, celebrate: w.who !== 'D' && !(cpu && w.who === 'O'), text: `Marcador: X ${st.score.X} · O ${st.score.O} · Empates ${st.score.D}`,
     stats: [[st.score.X, cpu ? 'TÚ' : 'X'], [st.score.D, 'EMPATES'], [st.score.O, cpu ? 'COMPU' : 'O']],
     share: cpu && w.who === 'X' ? { emoji:'❌', title:'¡LE GANÉ A LA COMPU!', game:'Gato', sub:`Nivel ${LEVELS[st.level].label}`, big:`${st.score.X} - ${st.score.O}`, stats:[[st.score.X, 'GANADAS'], [st.score.D, 'EMPATES']], text:`❌⭕ Le gané a la compu en el Gato (${LEVELS[st.level].label})\nJuega: SeaKingsGames`, file:'logro-gato' } : null,

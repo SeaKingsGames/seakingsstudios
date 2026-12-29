@@ -92,7 +92,7 @@
   <div class="actions"><button class="btn-secondary" id="btn-draw">🂠 Robar</button><button class="btn-secondary" id="btn-pass">✋ Paso</button></div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    DOMINÓ · SeaKingsGames
@@ -135,6 +135,7 @@ function startMatch(mode){
   SK.showScreen('game'); newHand();
 }
 function newHand(){
+  SK.endRound();
   st.run++; st.over = false; st.handNo++;
   const d = deck(), n = M().players.length;
   st.hands = Array.from({ length:n }, (_, k) => d.slice(k * 7, k * 7 + 7).sort((a, b) => pips(a) - pips(b)));
@@ -268,7 +269,7 @@ function endHand(kind, winnerP){
     const pt = document.createElement('small'); pt.style.marginLeft = 'auto'; pt.style.color = 'var(--text-dim)'; pt.textContent = `${totals[q]} pts`; row.appendChild(pt);
     extra.appendChild(row);
   });
-  setTimeout(() => {
+  SK.later(() => {
     if (done) return endMatch();
     SK.result({
       emoji: winTeam < 0 ? '🤝' : (meWin ? '🎉' : '😬'), lose: winTeam > 0, celebrate: meWin, title, text: sub, extra,

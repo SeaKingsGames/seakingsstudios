@@ -249,7 +249,7 @@
 
 <script src="palabras-otros.js"></script>
 <script src="palabras.js"></script>
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    AHORCADO v4 · SeaKingsGames
@@ -411,6 +411,7 @@ function pickWord(cat, minLen, maxLen){
 
 /* ---------- PREPARAR UNA PALABRA ---------- */
 function setupWord(entry, lives, hintShown){
+  SK.endRound();
   st.entry = entry; st.word = entry.word;
   st.chars = [...entry.word].map(ch => { const base = normalize(ch); return { orig: ch.toUpperCase(), base, isLetter: /^[A-ZÑ]$/.test(base) }; });
   st.wrongLetters = []; st.rightLetters = []; st.seq = [];
@@ -542,14 +543,14 @@ function onLetter(letter){
     st.rightLetters.push(letter); st.seq.push('🟩');
     sfx.good(); renderWord(letter); renderKeyboard();
     document.querySelectorAll('#word .letter-slot.pop').forEach((el, k) => setTimeout(() => SK.fx.burst(el, { colors:['#69db7c', '#fff', '#ffd43b'], n: 6, speed: 120, size: 4, g: 200, life: .45 }), k * 60));
-    if (checkWin()) { st.finished = true; setTimeout(onWordWin, st.mode === 'cr' ? 300 : 600); }
+    if (checkWin()) { st.finished = true; SK.later(onWordWin, st.mode === 'cr' ? 300 : 600, true); }
   } else {
     st.wrongLetters.push(letter); st.seq.push('🟥'); st.livesLeft--;
     sfx.bad();
     if (st.mode === 'cr') { st.crEnd -= CR_PENALTY * 1000; floatTime(`−${CR_PENALTY}s`, 'bad'); }
     renderLives(); renderWrong(); renderKeyboard(); renderHint();
     st.shake = 10; animateGallowsShake(); SK.fx.vibrate(40);
-    if (st.livesLeft <= 0) { st.finished = true; setTimeout(onWordLose, st.mode === 'cr' ? 300 : 700); }
+    if (st.livesLeft <= 0) { st.finished = true; SK.later(onWordLose, st.mode === 'cr' ? 300 : 700, true); }
   }
 }
 const checkWin = () => st.chars.every(c => !c.isLetter || st.rightLetters.includes(c.base));
@@ -605,7 +606,7 @@ function clasicoWin(isNew){
 }
 function clasicoLose(){
   const was = st.streak; st.streak = 0; recordResult(false, 0);
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji:'💀', lose:true, title:'¡Game Over!', extra: answerBox(false, was ? `Racha final: ${was} 🔥` : ''),
     buttons:[{ label:'Probar otra palabra', onClick: () => { st.level = 1; newClasico(false); } }, { label:'Cambiar categoría o dificultad', kind:'ghost', onClick: toMenu }],
   }), 500);
@@ -618,7 +619,7 @@ function dailyEnd(won){
   if (won) { k.cur = k.last === prevDate(ds) ? k.cur + 1 : 1; k.best = Math.max(k.best || 0, k.cur); } else k.cur = 0;
   k.last = ds; SK.store.set('sk-ah-dstreak', k);
   recordResult(won, 0);
-  setTimeout(() => showDailyResult(ds, res), won ? 400 : 700);
+  SK.later(() => showDailyResult(ds, res), won ? 400 : 700);
 }
 function showDailyResult(ds, res){
   const k = dailyStreak(), entry = dailyEntry(ds);
@@ -653,9 +654,9 @@ function crWordWon(){
   st.crEnd += CR_BONUS * 1000; floatTime(`+${CR_BONUS}s`, 'good'); sfx.good();
   SK.fx.sparkle($('word'), { n: 12 }); if (st.crScore % 5 === 4) { SK.fx.float($('word'), `¡${st.crScore + 1} palabras!`, { color:'#ffd43b', size: 26 }); sfx.chime(); }
   $('st3').textContent = st.crScore; $('title').textContent = `Palabras: ${st.crScore}`;
-  setTimeout(crNext, 450);
+  SK.later(crNext, 450);
 }
-function crWordLost(){ st.crWords.push({ w: st.word, ok: false }); recordResult(false, 0); sfx.bad(); setTimeout(crNext, 1100); }
+function crWordLost(){ st.crWords.push({ w: st.word, ok: false }); recordResult(false, 0); sfx.bad(); SK.later(crNext, 1100); }
 function crFinish(){
   if (st.crOver) return;
   st.crOver = true; st.finished = true; clearInterval(st.crTimer);
@@ -679,7 +680,7 @@ function retoEnd(won){
   const text = won
     ? `🪢 ¡Adiviné el reto de ${who} en el Ahorcado con ${errors} error${errors === 1 ? '' : 'es'}! ${st.seq.join('')}\nCrea el tuyo: ${gameUrl('?modo=reto')}`
     : `💀 ${who} me ganó en el Ahorcado. ¿Tú la adivinas?\n${gameUrl('?reto=' + st.retoCode)}`;
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji: won ? '🏆' : '💀', lose: !won, celebrate: won ? 'big' : false, title: won ? '¡Ganaste el reto!' : `${who.charAt(0).toUpperCase() + who.slice(1)} te ganó`,
     extra: answerBox(false), stats:[[SK.fmtTime(st.elapsed), 'TIEMPO'], [errors, 'ERRORES']],
     buttons:[
@@ -914,6 +915,7 @@ function showScreen(name){
   if (name === 'game') requestAnimationFrame(() => { resizeCanvas(); drawGallows(); renderWord(); });
 }
 function toMenu(){
+  SK.endRound();
   stopClock(); clearInterval(st.crTimer); st.crOver = true; st.finished = true;
   SK.closeModal(); buildMenu(); showScreen('menu');
 }

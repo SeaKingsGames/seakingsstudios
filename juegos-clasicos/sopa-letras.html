@@ -256,7 +256,7 @@
 
 <script src="palabras-otros.js"></script>
 <script src="palabras.js"></script>
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    SOPA DE LETRAS · SeaKingsGames
@@ -492,6 +492,7 @@ function startDaily(){
   save();
 }
 function load(s){
+  SK.endRound();
   stopClock(); SK.closeModal();
   Object.assign(st, {
     cat:s.cat, diff:s.diff, mode:s.mode === 'pistas' ? 'pistas' : 'palabras', daily:s.daily || null,
@@ -660,7 +661,7 @@ function check(a, b){
   drawCap(first, last, w.color, 'pop');
   markHints();
   sfx.good(); sfx.combo(st.found + 4); fx.vibrate(20);
-  cells.forEach((c, k) => setTimeout(() => fx.burst(cellEl(c.x, c.y), { colors:[w.color, '#fff'], n:4, speed:100, size:4, g:120, life:.4 }), k * 35));
+  cells.forEach((c, k) => SK.later(() => fx.burst(cellEl(c.x, c.y), { colors:[w.color, '#fff'], n:4, speed:100, size:4, g:120, life:.4 }), k * 35));
   showPreview(w.word.toUpperCase(), 'ok', w.color);
   renderWords(w.key); paintHint();
   if (st.found === st.words.length) win(); else save();
@@ -715,7 +716,7 @@ function win(){
   if (isRec) { SK.store.set(key, t); sfx.newRec(); }
   sfx.win();
   const d = DIFFS[st.diff], c = catOf(st.cat);
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji:'🎉', title:'¡Las encontraste todas!', celebrate:true, newRecord:isRec,
     text:`${c.ico} ${c.label} · ${d.label.toLowerCase()}${st.mode === 'pistas' ? ' · solo pistas' : ''}`,
     stats:[[SK.fmtTime(t), 'TIEMPO'], [st.words.length, 'PALABRAS'], [used, used === 1 ? 'PISTA' : 'PISTAS']],
@@ -730,7 +731,7 @@ function dailyEnd(t, used){
   if (k.last !== ds) { k.cur = k.last === prevDate(ds) ? k.cur + 1 : 1; k.best = Math.max(k.best || 0, k.cur); k.last = ds; SK.store.set('sk-sopa-dstreak', k); }
   $('st-best').textContent = k.cur;
   sfx.win();
-  setTimeout(() => showDailyResult(ds, res, true), 900);
+  SK.later(() => showDailyResult(ds, res, true), 900);
 }
 function showDailyResult(ds, res, fresh){
   const k = dailyStreak(), c = catOf(res.cat);

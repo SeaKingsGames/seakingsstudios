@@ -109,7 +109,7 @@
 </section>
 <div class="gen" id="gen">🧠 Armando tu sudoku…</div>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    SUDOKU · SeaKingsGames
@@ -197,6 +197,7 @@ function startTimer(){
   }, 500);
 }
 function begin(data){
+  SK.endRound();
   Object.assign(st, data, { sel:-1, notesMode:false, history:[], over:false });
   $('badge').textContent = DIFFS[st.diff].label;
   $('st-time').textContent = SK.fmtTime(st.elapsed); $('st-err').textContent = limitErrors ? `${st.errors}/3` : st.errors; $('st-hint').textContent = st.hints;
@@ -329,7 +330,7 @@ function celebrate(i){
   groups.forEach(g => {
     if (g.every(k => st.values[k] === st.solution[k])) {
       any = true;
-      g.forEach((k, n) => setTimeout(() => { cells[k].classList.remove('done'); void cells[k].offsetWidth; cells[k].classList.add('done'); }, n * 35));
+      g.forEach((k, n) => SK.later(() => { cells[k].classList.remove('done'); void cells[k].offsetWidth; cells[k].classList.add('done'); }, n * 35));
     }
   });
   if (any) { sfx.tone(880, .12, 'triangle', .1, .05); SK.fx.sparkle(cells[i], { n: 10, speed: 160 }); }
@@ -342,9 +343,9 @@ function checkWin(){
   SK.store.set(`sk-sudoku-wins-${st.diff}`, SK.store.get(`sk-sudoku-wins-${st.diff}`, 0) + 1);
   sfx.win();
   // ola de brillo por todo el tablero
-  for (let k = 0; k < 81; k++) setTimeout(() => { cells[k].classList.remove('done'); void cells[k].offsetWidth; cells[k].classList.add('done'); }, (ROW[k] + COL[k]) * 40);
+  for (let k = 0; k < 81; k++) SK.later(() => { cells[k].classList.remove('done'); void cells[k].offsetWidth; cells[k].classList.add('done'); }, (ROW[k] + COL[k]) * 40);
   const d = DIFFS[st.diff];
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji:'🏆', title:'¡Sudoku resuelto!', newRecord: isRec, celebrate: st.diff === 'experto' || st.diff === 'dificil' ? 'big' : true,
     stats:[[SK.fmtTime(st.elapsed), 'TIEMPO'], [st.errors, 'ERRORES'], [3 - st.hints, 'PISTAS']],
     share:{ emoji:'🔢', title:'¡SUDOKU RESUELTO!', game:'Sudoku', sub:`Nivel ${d.label}`, big: SK.fmtTime(st.elapsed), stats:[[st.errors, 'ERRORES'], [3 - st.hints, 'PISTAS']], text:`🔢 Resolví un Sudoku ${d.label} en ${SK.fmtTime(st.elapsed)}\nJuega: SeaKingsGames`, file:'logro-sudoku' },
@@ -356,7 +357,7 @@ function lose(){
   const keep = { diff: st.diff, puzzle: st.puzzle, solution: st.solution };
   SK.store.set('sk-sudoku-save', null);
   sfx.lose();
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji:'😵', lose:true, title:'Tres errores', text:'Se acabó esta partida. ¿Lo intentas de nuevo?',
     buttons:[
       { label:'Reintentar este mismo', onClick: () => begin({ ...keep, values: keep.puzzle.slice(), notes: Array(81).fill(0), errors:0, hints:3, elapsed:0 }) },

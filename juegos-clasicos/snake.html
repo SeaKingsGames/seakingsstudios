@@ -313,7 +313,7 @@
   </div>
 </div>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    SNAKE · SeaKingsGames
@@ -404,6 +404,7 @@ function stopTimer(){ if(state.timerId){clearInterval(state.timerId);state.timer
 
 /* ---------- NUEVO JUEGO ---------- */
 function newGame(){
+  SK.endRound();
   const cfg = DIFFICULTIES[state.difficulty];
   state.cols = cfg.cols;
   state.rows = cfg.rows;
@@ -529,7 +530,7 @@ function crash(){
   SFX.crash();
   if (window.SK && state.snake[0]) { const r = $('board').getBoundingClientRect(), c = state.cellSize, h = state.snake[0]; SK.fx.burst({ x: r.left + (h.x + .5) * c, y: r.top + (h.y + .5) * c }, { colors:['#5fc99a', '#2b8a3e', '#fff'], n: 18, speed: 220, size: 5, g: 300, life: .6 }); SK.fx.vibrate(70); }
   stopTimer();
-  setTimeout(onGameOver, 700);
+  SK.later(onGameOver, 700, true);
 }
 
 /* ---------- LOOP ---------- */
@@ -848,6 +849,7 @@ function closeModal(id){ $(id).classList.remove('active'); }
 
 /* ---------- MENÚ ---------- */
 function buildDiffMenu(){
+  SK.endRound();
   const list = $('diff-list');
   list.innerHTML = '';
   Object.entries(DIFFICULTIES).forEach(([k,cfg]) => {

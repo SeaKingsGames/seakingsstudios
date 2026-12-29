@@ -371,7 +371,7 @@
   </div>
 </div>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    TUERCAS LOCAS · SeaKingsGames
@@ -464,6 +464,7 @@ const board = $('board');
 
 /* ---------- 4. NUEVO NIVEL ---------- */
 function newLevel() {
+  SK.endRound();
   const cfg = DIFFICULTIES[state.difficulty];
   state.capacity = cfg.capacity;
   const pool = [];
@@ -590,7 +591,7 @@ function onStackClick(i) {
   to.push(piece);
   state.selected = null;
   if (window.SK && to.length === state.capacity && to.every(c => c === piece)) {
-    setTimeout(() => { const el = board.children[i]; SK.fx.sparkle(el, { n: 14 }); SK.fx.ring(el, { size: 70 }); SK.fx.float(el, '¡Listo!', { color:'#ffd43b', size: 20 }); SK.fx.vibrate(25); }, 120);
+    SK.later(() => { const el = board.children[i]; SK.fx.sparkle(el, { n: 14 }); SK.fx.ring(el, { size: 70 }); SK.fx.float(el, '¡Listo!', { color:'#ffd43b', size: 20 }); SK.fx.vibrate(25); }, 120);
   }
   // arrancar timer al primer movimiento
   if (!state.ticking) {
@@ -604,10 +605,10 @@ function onStackClick(i) {
   render();
   if (checkWin()) {
     Audio.victory();
-    setTimeout(showWin, 500);
+    SK.later(showWin, 500, true);
   } else if (findHint() === null) {
     // atascado
-    setTimeout(showStuck, 400);
+    SK.later(showStuck, 400);
   }
 }
 
@@ -823,6 +824,7 @@ $('btn-menu-stuck').onclick    = () => { closeModal('modal-stuck'); stopTimer();
 const DIFF_LABELS = { facil:'Fácil', medio:'Medio', dificil:'Difícil', extraDificil:'Extra Difícil' };
 const DIFF_TAGS   = { facil:'5 BARRAS', medio:'7 BARRAS', dificil:'10 BARRAS', extraDificil:'13 BARRAS' };
 function buildDiffMenu() {
+  SK.endRound();
   const list = $('diff-list');
   list.innerHTML = '';
   Object.keys(DIFFICULTIES).forEach(k => {

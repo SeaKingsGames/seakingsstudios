@@ -86,7 +86,7 @@
   <div class="tip">Consejo: el primer toque nunca es mina.</div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    BUSCAMINAS · SeaKingsGames
@@ -115,6 +115,7 @@ function buildMenu(){
 
 /* ---------- PARTIDA ---------- */
 function newGame(){
+  SK.endRound();
   const d = DIFFS[st.diff];
   clearInterval(st.timer);
   Object.assign(st, { cols:d.cols, rows:d.rows, mines:d.mines, started:false, over:false, flags:0, opened:0, elapsed:0, t0:0, timer:null });
@@ -207,7 +208,7 @@ function chord(i){
   const c = st.cells[i];
   if (!c.open || !c.n) return;
   const nb = neighbors(i), flags = nb.filter(j => st.cells[j].flag).length;
-  if (flags !== c.n) { nb.forEach(j => { if (!st.cells[j].open && !st.cells[j].flag) { els[j].classList.add('pressed'); setTimeout(() => els[j].classList.remove('pressed'), 150); } }); return; }
+  if (flags !== c.n) { nb.forEach(j => { if (!st.cells[j].open && !st.cells[j].flag) { els[j].classList.add('pressed'); SK.later(() => els[j].classList.remove('pressed'), 150); } }); return; }
   nb.forEach(j => { if (!st.over) open(j); });
 }
 function toggleFlag(i){
@@ -239,9 +240,9 @@ function explode(i){
   setTimeout(() => $('board').classList.remove('shake'), 450);
   // revela las demás minas una por una
   const rest = st.cells.filter(x => x.mine && x.i !== i && !x.flag).sort(() => Math.random() - .5);
-  rest.forEach((m, k) => setTimeout(() => { m.open = true; paint(m); els[m.i].classList.add('mine'); if (k % 3 === 0) { sfx.pop(); SK.fx.burst(els[m.i], { colors:['#ff922b', '#495057'], n: 5, speed: 120, size: 4, g: 300, life: .4 }); } }, 120 + k * Math.max(15, 900 / rest.length)));
+  rest.forEach((m, k) => SK.later(() => { m.open = true; paint(m); els[m.i].classList.add('mine'); if (k % 3 === 0) { sfx.pop(); SK.fx.burst(els[m.i], { colors:['#ff922b', '#495057'], n: 5, speed: 120, size: 4, g: 300, life: .4 }); } }, 120 + k * Math.max(15, 900 / rest.length)));
   st.cells.filter(x => x.flag && !x.mine).forEach(x => els[x.i].classList.add('wrong'));
-  setTimeout(() => {
+  SK.later(() => {
     SK.result({
       emoji:'💥', lose:true, title:'¡BOOM!', text:'Pisaste una mina. ¡A la próxima!',
       stats:[[SK.fmtTime(st.elapsed), 'TIEMPO'], [`${Math.round(100 * st.opened / (st.cells.length - st.mines))}%`, 'DESPEJADO']],
@@ -254,7 +255,7 @@ function checkWin(){
   st.over = true; clearInterval(st.timer);
   st.elapsed = (Date.now() - st.t0) / 1000;
   st.cells.filter(c => c.mine && !c.flag).forEach(c => { c.flag = true; paint(c); });
-  st.cells.filter(c => c.mine).forEach((c, k) => setTimeout(() => SK.fx.sparkle(els[c.i], { n: 4, speed: 90, size: 5 }), k * 25));
+  st.cells.filter(c => c.mine).forEach((c, k) => SK.later(() => SK.fx.sparkle(els[c.i], { n: 4, speed: 90, size: 5 }), k * 25));
   st.flags = st.mines; updateMines();
   sfx.win();
   const key = `sk-bm-rec-${st.diff}`, rec = SK.store.get(key);
@@ -262,7 +263,7 @@ function checkWin(){
   if (isRec) { SK.store.set(key, st.elapsed); sfx.newRec(); }
   SK.store.set(`sk-bm-wins-${st.diff}`, SK.store.get(`sk-bm-wins-${st.diff}`, 0) + 1);
   const d = DIFFS[st.diff];
-  setTimeout(() => SK.result({
+  SK.later(() => SK.result({
     emoji:'🎉', title:'¡Campo despejado!', text:'Encontraste todas las minas', newRecord:isRec, celebrate: true,
     stats:[[SK.fmtTime(st.elapsed), 'TIEMPO'], [d.mines, 'MINAS'], [SK.fmtTime(isRec ? st.elapsed : rec), 'RÉCORD']],
     share:{ emoji:'💣', title:'¡CAMPO DESPEJADO!', game:'Buscaminas', sub:`${d.label} · ${d.cols}×${d.rows}`, big:SK.fmtTime(st.elapsed), stats:[[d.mines, 'MINAS'], [SK.fmtTime(st.elapsed), 'TIEMPO']], text:`💣 Buscaminas ${d.label}: despejé el campo en ${SK.fmtTime(st.elapsed)}\nJuega: SeaKingsGames`, file:'logro-buscaminas' },

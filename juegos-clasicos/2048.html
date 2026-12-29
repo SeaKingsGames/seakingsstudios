@@ -83,7 +83,7 @@
   <div class="hint">Desliza con el dedo o usa las flechas del teclado</div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    2048 · SeaKingsGames
@@ -126,6 +126,7 @@ addEventListener('resize', () => { if ($('game').classList.contains('active')) l
 
 /* ---------- PARTIDA ---------- */
 function newGame(){
+  SK.endRound();
   const n = st.n;
   Object.assign(st, { grid: Array.from({ length:n }, () => Array(n).fill(null)), score:0, won:false, over:false, undo:[], undoLeft:3, busy:false, gid:(st.gid || 0) + 1, topSeen:64 });
   st.tiles.forEach(t => t.el.remove()); st.tiles = new Map();
@@ -200,7 +201,7 @@ function move(dir){
   st.score += gained;
   if (gained) { sfx.tone(300 + Math.min(900, gained * 2), .08, 'triangle', .1); floatPlus(gained); } else sfx.tone(240, .03, 'sine', .05);
   if (gained) SK.fx.pop($('score-box'));
-  setTimeout(() => {
+  SK.later(() => {
     dying.forEach(([t, o]) => { t.el.remove(); st.tiles.delete(t.id); paintTile(o); o.el.classList.add('merged'); });
     mergeFx(dying.map(d => d[1]));
     addRandom();
@@ -279,7 +280,7 @@ function gameOver(){
   const isRec = st.score >= st.best && st.score > 0;
   if (isRec) sfx.newRec(); else sfx.lose();
   const gid = st.gid;
-  setTimeout(() => gid === st.gid && st.over && SK.result({
+  SK.later(() => gid === st.gid && st.over && SK.result({
     emoji: isRec ? '🎉' : '😵', lose: !isRec, celebrate: isRec, title: isRec ? '¡Nuevo récord!' : 'Ya no hay movimientos', newRecord: false,
     stats:[[st.score.toLocaleString('es-MX'), 'PUNTOS'], [topTile(), 'MEJOR FICHA'], [st.best.toLocaleString('es-MX'), 'RÉCORD']],
     share: shareData(isRec ? '¡NUEVO RÉCORD!' : 'MI PARTIDA'),

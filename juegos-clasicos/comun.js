@@ -200,8 +200,26 @@ const SK = (() => {
   };
   const fmtTime = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = Math.floor(s % 60); return `${m}:${String(x).padStart(2, '0')}`; };
 
+  /* ---------- ESPERAS DE LA PARTIDA ---------- */
+  // Como setTimeout, pero se cancela al salir o empezar otra partida, para que la partida
+  // anterior no juegue ni saque su resultado encima de la nueva. Con guarda = true (victorias
+  // y récords que se guardan al terminar la espera) se ejecuta de una vez en lugar de perderse.
+  const waits = new Map();
+  function later(fn, ms, guarda){
+    const id = setTimeout(() => { waits.delete(id); fn(); }, ms);
+    waits.set(id, guarda ? fn : null);
+    return id;
+  }
+  function endRound(){
+    let ran = false;
+    for (let k; (k = [...waits.keys()].find(i => waits.get(i))) !== undefined;) { const fn = waits.get(k); clearTimeout(k); waits.delete(k); ran = true; fn(); }
+    waits.forEach((_, k) => clearTimeout(k)); waits.clear();
+    if (ran) document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+  }
+
   /* ---------- PANTALLAS ---------- */
   function showScreen(name){
+    if (name === 'menu') endRound();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     $(name).classList.add('active');
     document.body.dataset.screen = name;
@@ -406,7 +424,7 @@ const SK = (() => {
   addEventListener('DOMContentLoaded', ambient);
   if (document.readyState !== 'loading') setTimeout(ambient, 0);
 
-  return { $, sfx, fx, soundButton, ADS, loadAd, bannerAd, store, fmtTime, showScreen, result, closeModal: close, share, shareText, toast, achievementCanvas, initPWA };
+  return { $, sfx, fx, soundButton, ADS, loadAd, bannerAd, store, fmtTime, later, endRound, showScreen, result, closeModal: close, share, shareText, toast, achievementCanvas, initPWA };
 })();
 
 window.SK = SK;

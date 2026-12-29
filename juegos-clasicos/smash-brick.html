@@ -381,7 +381,7 @@
   </div>
 </div>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    SMASH BRICK · SeaKingsGames
@@ -659,6 +659,7 @@ function repositionAfterResize(){
 
 /* ---------- NUEVA PARTIDA ---------- */
 function newGame(){
+  SK.endRound();
   const cfg = DIFFICULTIES[state.difficulty];
   state.lives = MAX_LIVES;
   state.score = 0;
@@ -800,7 +801,7 @@ function showLevelBanner(){
     { opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:0.7 },
     { opacity:0, transform:'translate(-50%,-50%) scale(1.2)' },
   ], { duration:1400, easing:'cubic-bezier(.4,0,.2,1)' });
-  setTimeout(() => { banner.style.display = 'none'; }, 1400);
+  SK.later(() => { banner.style.display = 'none'; }, 1400);
 }
 
 function updateHUD(){
@@ -952,7 +953,7 @@ function update(){
     state.levelClear = true;
     state.running = false;
     SFX.levelClear();
-    setTimeout(onLevelClear, 800);
+    SK.later(onLevelClear, 800);
   }
 }
 
@@ -1058,7 +1059,7 @@ function loseLife(){
   if (state.lives <= 0) {
     state.running = false;
     state.gameover = true;
-    setTimeout(onGameOver, 800);
+    SK.later(onGameOver, 800, true);
     return;
   }
   // limpiar powerups temporales al perder vida (mantener score x2 por amor)
@@ -1453,6 +1454,7 @@ function buildModeSelector(){
 }
 
 function buildDiffMenu(){
+  SK.endRound();
   const list = $('diff-list');
   list.innerHTML = '';
   Object.entries(DIFFICULTIES).forEach(([k,cfg]) => {

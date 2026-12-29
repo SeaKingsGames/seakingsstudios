@@ -85,7 +85,7 @@
   </div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    SOLITARIO (KLONDIKE) · SeaKingsGames
@@ -374,6 +374,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 
 /* ---------- PARTIDA ---------- */
 function begin(state){
+  SK.endRound(); stopCascade();
   SK.closeModal();
   SK.showScreen('game'); layout();
   $('badge').textContent = mode === 1 ? 'ROBAR 1' : 'ROBAR 3';
@@ -428,14 +429,18 @@ function win(){
   cascade(show);
 }
 // las cartas brincan fuera de las bases, como en el solitario de siempre
+let cascId = 0; // cambia al salir o repartir de nuevo: la cascada anterior se detiene
+function stopCascade(){ cascId++; cascadeSkip = null; els.forEach(e => e.style.opacity = ''); }
 function cascade(done){
+  const id = ++cascId;
   const list = [];
   for (let r = 12; r >= 0; r--) for (let i = 0; i < 4; i++) list.push(S.found[i][r]);
   const fly = []; let launched = 0, raf = 0, ended = false, last = performance.now(), acc = 0;
   const floor = L.H - L.ch;
-  const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); cascadeSkip = null; els.forEach(e => { e.classList.remove('drag'); e.style.opacity = 0; }); setTimeout(() => { els.forEach(e => e.style.opacity = ''); done(); }, 150); };
+  const finish = () => { if (ended || id !== cascId) return; ended = true; cancelAnimationFrame(raf); cascadeSkip = null; els.forEach(e => { e.classList.remove('drag'); e.style.opacity = 0; }); SK.later(() => { els.forEach(e => e.style.opacity = ''); done(); }, 150); };
   cascadeSkip = finish;
   const tick = now => {
+    if (id !== cascId) return;
     const dt = Math.min(40, now - last) / 16.7; last = now; acc += dt * 16.7;
     while (acc > 45 && launched < list.length) {
       acc -= 45;
@@ -469,7 +474,7 @@ function buildMenu(){
   $('btn-continue').style.display = sv && sv.moves > 0 ? 'block' : 'none';
   if (sv && sv.moves > 0) $('btn-continue').textContent = `▶ Continuar partida (${sv.mode === 1 ? 'Robar 1' : 'Robar 3'})`;
 }
-function toMenu(){ save(); SK.closeModal(); buildMenu(); SK.showScreen('menu'); }
+function toMenu(){ stopCascade(); save(); SK.closeModal(); buildMenu(); SK.showScreen('menu'); }
 $('btn-new').onclick = newGame;
 $('btn-continue').onclick = () => { const sv = SK.store.get('sk-sol-save', null); if (!sv) return; sfx.init(); sfx.tap(); mode = sv.mode; SK.store.set('sk-sol-mode', mode); begin(sv); };
 $('btn-back').onclick = () => { sfx.tap(); if (busy) return; if (moves > 0 && !won) SK.toast('Tu partida quedó guardada'); toMenu(); };

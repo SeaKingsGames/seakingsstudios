@@ -110,7 +110,7 @@
   </div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    BATALLA NAVAL · SeaKingsGames
@@ -191,6 +191,7 @@ function buildGrid(el, onTap){
 /* ---------- PREPARAR FLOTA ---------- */
 let setupCells = [], horiz = true, current = 0;
 function openSetup(level){
+  SK.endRound();
   sfx.init(); sfx.tap(); st.level = level;
   st.mine = []; current = 0; horiz = true;
   SK.showScreen('setup'); layout();
@@ -248,6 +249,7 @@ $('btn-setup-back').onclick = () => { sfx.tap(); toMenu(); };
 /* ---------- BATALLA ---------- */
 let enemyCells = [], myCells = [];
 function startBattle(){
+  SK.endRound();
   sfx.init(); sfx.good();
   Object.assign(st, { enemy: randomFleet(), myShots: new Map(), cpuShots: new Map(), turn:'me', busy:false, over:false, shotsMe:0, hitsMe:0, shotsCpu:0 });
   st.mine.forEach(s => s.hits = new Set());
@@ -282,9 +284,9 @@ function fire(i){
   if (res === 'miss') { sfx.tone(160, .18, 'sine', .14); setStatus('💧 Agua…'); }
   else { st.hitsMe++; if (res === 'hit') { sfx.noise(.18, .2); setStatus('🔥 ¡Le diste!', true); } else { sfx.noise(.35, .3); sfx.win(); setStatus(`💀 ¡Hundiste su ${SHIPS[res.id].name}!`, true); } }
   if (st.enemy.every(s => s.hits.size === s.size)) return end(true);
-  if (res !== 'miss' && again) { setTimeout(() => !st.over && setStatus('🎯 ¡Tira otra vez!', true), 600); return; }
+  if (res !== 'miss' && again) { SK.later(() => !st.over && setStatus('🎯 ¡Tira otra vez!', true), 600); return; }
   st.turn = 'cpu'; st.busy = true;
-  setTimeout(cpuTurn, 900);
+  SK.later(cpuTurn, 900);
 }
 function fx(cells, i, res){
   const d = cells[i]; if (!d) return;
@@ -301,7 +303,7 @@ function fx(cells, i, res){
 function cpuTurn(){
   if (st.over) return;
   setStatus('🤖 La compu está apuntando…');
-  setTimeout(() => {
+  SK.later(() => {
     const i = cpuPick(); st.shotsCpu++;
     const res = shoot(st.mine, st.cpuShots, i);
     paint(); fx(myCells, i, res);
@@ -310,8 +312,8 @@ function cpuTurn(){
     else if (res === 'hit') { sfx.noise(.2, .2); SK.fx.vibrate(40); setStatus(`🔥 La compu le dio a tu barco en ${coord}`); }
     else { sfx.noise(.35, .3); sfx.lose(); SK.fx.vibrate([60, 40, 60]); setStatus(`💀 La compu hundió tu ${SHIPS[res.id].name}`); }
     if (st.mine.every(s => s.hits.size === s.size)) return end(false);
-    if (res !== 'miss' && again) { setTimeout(cpuTurn, 900); return; }
-    setTimeout(() => { if (st.over) return; st.turn = 'me'; st.busy = false; setStatus('🎯 Tu turno', true); }, 700);
+    if (res !== 'miss' && again) { SK.later(cpuTurn, 900); return; }
+    SK.later(() => { if (st.over) return; st.turn = 'me'; st.busy = false; setStatus('🎯 Tu turno', true); }, 700);
   }, 450 + Math.random() * 400);
 }
 
@@ -369,8 +371,8 @@ function end(won){
     sfx.win();
     SK.store.set(`sk-naval-wins-${st.level}`, SK.store.get(`sk-naval-wins-${st.level}`, 0) + 1);
     const key = `sk-naval-best-${st.level}`, best = SK.store.get(key), isRec = !best || st.shotsMe < best;
-    if (isRec) { SK.store.set(key, st.shotsMe); setTimeout(() => sfx.newRec(), 400); }
-    setTimeout(() => SK.result({
+    if (isRec) { SK.store.set(key, st.shotsMe); SK.later(() => sfx.newRec(), 400); }
+    SK.later(() => SK.result({
       emoji:'🏆', title:'¡Hundiste toda su flota!', newRecord: isRec, celebrate: st.level === 'dificil' ? 'big' : true,
       stats:[[st.shotsMe, 'DISPAROS'], [acc + '%', 'PUNTERÍA'], [st.mine.filter(s => s.hits.size < s.size).length, 'BARCOS VIVOS']],
       share:{ emoji:'🚢', title:'¡GANÉ LA BATALLA!', game:'Batalla Naval', sub:`Nivel ${LEVELS[st.level].label}`, big:`${st.shotsMe} disparos`, stats:[[st.shotsMe, 'DISPAROS'], [acc + '%', 'PUNTERÍA']], text:`🚢 Hundí la flota de la compu (${LEVELS[st.level].label}) en ${st.shotsMe} disparos con ${acc}% de puntería\nJuega: SeaKingsGames`, file:'logro-naval' },
@@ -378,7 +380,7 @@ function end(won){
     }), 1100);
   } else {
     sfx.lose();
-    setTimeout(() => SK.result({
+    SK.later(() => SK.result({
       emoji:'🌊', lose:true, title:'La compu hundió tu flota',
       text:'En el mar enemigo marqué dónde estaban sus barcos',
       stats:[[st.shotsMe, 'DISPAROS'], [acc + '%', 'PUNTERÍA'], [st.enemy.filter(s => s.hits.size === s.size).length, 'HUNDISTE']],

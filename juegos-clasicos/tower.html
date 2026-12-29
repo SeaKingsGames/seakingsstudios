@@ -322,7 +322,7 @@
   </div>
 </div>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    TOWER · SeaKingsGames
@@ -457,6 +457,7 @@ window.addEventListener('resize', () => {
 
 /* ---------- NUEVA PARTIDA ---------- */
 function newGame(){
+  SK.endRound();
   const cfg = DIFFICULTIES[state.difficulty];
   state.speed = cfg.speed;
   state.accel = cfg.accel;
@@ -808,7 +809,7 @@ function endGame(mov){
     rot: 0, rotV: (Math.random() - 0.5) * 6,
   });
   state.movingBlock = null;
-  setTimeout(onGameOver, 1100);
+  SK.later(onGameOver, 1100, true);
 }
 
 function onGameOver(){
@@ -930,6 +931,7 @@ function closeModal(id){ $(id).classList.remove('active'); }
 
 /* ---------- MENÚ ---------- */
 function buildDiffMenu(){
+  SK.endRound();
   const list = $('diff-list');
   list.innerHTML = '';
   Object.entries(DIFFICULTIES).forEach(([k,cfg]) => {

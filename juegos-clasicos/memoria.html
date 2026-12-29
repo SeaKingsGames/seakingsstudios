@@ -382,7 +382,7 @@
   <button class="close" id="btn-install-close">✕</button>
 </div>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    MEMORIA · SeaKingsGames
@@ -526,6 +526,7 @@ function calcScore(){
 
 /* ---------- NUEVA PARTIDA ---------- */
 function newGame(){
+  SK.endRound();
   const cfg = DIFFICULTIES[state.difficulty];
   const pairs = (cfg.cols * cfg.rows) / 2;
   const pool = THEMES[state.theme].items.slice();
@@ -621,7 +622,7 @@ function onCardClick(i){
     const cardA = state.cards[a], cardB = state.cards[b];
     if (cardA.emoji === cardB.emoji) {
       // match
-      setTimeout(() => {
+      SK.later(() => {
         cardA.matched = true; cardB.matched = true;
         $('board').children[a].classList.add('matched');
         $('board').children[b].classList.add('matched');
@@ -632,17 +633,17 @@ function onCardClick(i){
         state.selected = [];
         state.busy = false;
         if (state.pairsFound >= state.pairsTotal) {
-          setTimeout(onWin, 700);
+          SK.later(onWin, 700, true);
         }
-      }, 350);
+      }, 350, state.pairsFound + 1 >= state.pairsTotal);
     } else {
       // no match
-      setTimeout(() => {
+      SK.later(() => {
         $('board').children[a].classList.add('wrong');
         $('board').children[b].classList.add('wrong');
         SFX.wrong();
       }, 350);
-      setTimeout(() => {
+      SK.later(() => {
         cardA.flipped = false; cardB.flipped = false;
         $('board').children[a].classList.remove('flipped','wrong');
         $('board').children[b].classList.remove('flipped','wrong');
@@ -667,14 +668,14 @@ function onWin(){
   const isNewRec = !rec || score > rec.score;
   if (isNewRec) {
     try{ localStorage.setItem(recKey, JSON.stringify({score, time:state.elapsed, moves:state.moves, date:Date.now()})); }catch(e){}
-    setTimeout(()=>SFX.newRec(), 700);
+    SK.later(()=>SFX.newRec(), 700);
   }
   $('win-level').textContent = state.level;
   $('win-time').textContent = fmtTime(state.elapsed);
   $('win-moves').textContent = state.moves;
   $('win-score').textContent = score;
   $('new-record-tag').style.display = isNewRec ? 'block' : 'none';
-  setTimeout(() => openModal('modal-win','ad-win',ADS.medium250), 600);
+  SK.later(() => openModal('modal-win','ad-win',ADS.medium250), 600);
 }
 
 /* ---------- CONFETI ---------- */
@@ -789,6 +790,7 @@ function buildThemeGrid(){
   });
 }
 function buildDiffMenu(){
+  SK.endRound();
   const list = $('diff-list');
   list.innerHTML = '';
   Object.entries(DIFFICULTIES).forEach(([k,cfg]) => {

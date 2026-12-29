@@ -85,7 +85,7 @@
   </div>
 </section>
 
-<script src="comun.js"></script>
+<script src="comun.js?v=15"></script>
 <script>
 /* =====================================================
    SOLITARIO SPIDER · SeaKingsGames
@@ -354,6 +354,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 /* ---------- PARTIDA ---------- */
 const suitsLabel = n => n === 1 ? '1 PALO' : `${n} PALOS`;
 function begin(state, suits){
+  SK.endRound(); stopCascade();
   SK.closeModal();
   hist = []; won = false; drag = null;
   if (state) { ({ S, moves, elapsed, counted } = state); timing = moves > 0; }
@@ -398,16 +399,20 @@ function win(){
     share:{ emoji:'🕷️', title:'¡Spider resuelto!', game:'Solitario Spider', sub: label.toUpperCase(), big: time, stats:[[time, 'TIEMPO'], [moves, 'MOVIMIENTOS'], [wins, 'VICTORIAS']], text:`🕷️ Resolví el Solitario Spider de ${label} en ${time}\n¿Me ganas? SeaKingsGames`, file:'logro-spider' },
     buttons:[{ label:'Otra partida →', onClick: () => newGame(n) }, { label:'Menú', kind:'ghost', onClick: toMenu }],
   });
-  setTimeout(() => cascade(show), 450);
+  SK.later(() => cascade(show), 450);
 }
+let cascId = 0; // cambia al salir o repartir de nuevo: la cascada anterior se detiene
+function stopCascade(){ cascId++; cascadeSkip = null; els.forEach(e => e.style.opacity = ''); }
 function cascade(done){
+  const id = ++cascId;
   const list = [];
   for (let r = 12; r >= 0; r--) for (let i = S.done.length - 1; i >= 0; i--) list.push(S.done[i][r]);
   const fly = []; let launched = 0, raf = 0, ended = false, last = performance.now(), acc = 0;
   const floor = L.H - L.ch;
-  const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); cascadeSkip = null; els.forEach(e => { e.classList.remove('drag'); e.style.opacity = 0; }); setTimeout(() => { els.forEach(e => e.style.opacity = ''); done(); }, 150); };
+  const finish = () => { if (ended || id !== cascId) return; ended = true; cancelAnimationFrame(raf); cascadeSkip = null; els.forEach(e => { e.classList.remove('drag'); e.style.opacity = 0; }); SK.later(() => { els.forEach(e => e.style.opacity = ''); done(); }, 150); };
   cascadeSkip = finish;
   const tick = now => {
+    if (id !== cascId) return;
     const dt = Math.min(40, now - last) / 16.7; last = now; acc += dt * 16.7;
     while (acc > 20 && launched < list.length) {
       acc -= 20;
@@ -441,7 +446,7 @@ function buildMenu(){
   $('btn-continue').style.display = ok ? 'block' : 'none';
   if (ok) $('btn-continue').textContent = `▶ Continuar partida (${sv.S.suits === 1 ? '1 palo' : sv.S.suits + ' palos'})`;
 }
-function toMenu(){ save(); SK.closeModal(); buildMenu(); SK.showScreen('menu'); }
+function toMenu(){ stopCascade(); save(); SK.closeModal(); buildMenu(); SK.showScreen('menu'); }
 document.querySelectorAll('#suits .diff-btn').forEach(b => b.onclick = () => { SK.store.set('sk-spider-suits', +b.dataset.n); newGame(+b.dataset.n); });
 $('btn-continue').onclick = () => { const sv = SK.store.get('sk-spider-save', null); if (!sv) return; sfx.init(); sfx.tap(); begin(sv); };
 $('btn-back').onclick = () => { sfx.tap(); if (busy) return; if (moves > 0 && !won) SK.toast('Tu partida quedó guardada'); toMenu(); };
