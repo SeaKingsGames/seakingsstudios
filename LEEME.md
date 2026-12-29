@@ -99,3 +99,12 @@ npx serve dist
 ```
 
 Y abre la dirección que te muestre la terminal.
+
+## Idiomas (español, inglés, francés y portugués)
+
+La página se escribe en español y `idiomas.js` cambia los textos en pantalla según el idioma del navegador o el que la persona elija en el selector (se recuerda en todo seakingsstudios.com). Google siempre lee la versión en español.
+
+- **Para traducir un texto nuevo o cambiado**, agrega una línea en `idiomas-dic.js`: `español | inglés | francés | portugués`. El español debe ir igual que en la página; `{0}`, `{1}` son las partes que cambian. Lo que no esté ahí sale en español.
+- Para probar un idioma: agrega `?lang=en`, `?lang=fr` o `?lang=pt` a la dirección.
+- Los textos largos (proyectos, guías, tutoriales, legales) siguen en español y muestran un aviso.
+- La arcada trae su propio diccionario en `juegos-clasicos/idiomas-dic.js`, y las palabras del Ahorcado y la Sopa en otros idiomas en `juegos-clasicos/palabras-otros.js`. Al agregar un juego, copia también esos archivos.

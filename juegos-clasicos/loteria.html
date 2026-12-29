@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="idiomas.js" data-dic="idiomas-dic.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#7a1f3d">
 <title>Lotería · SeaKingsGames</title>
@@ -242,15 +243,16 @@ function setCaller(card){
   sfx.tone(520, .06, 'triangle', .1); sfx.tone(780, .08, 'triangle', .1, .06);
   // lento: verso y luego nombre (como el gritón de feria); normal: nombre primero para que nunca se corte; rápido: solo el nombre
   if (st.mine.includes(card)) { const pos = st.mine.indexOf(card); const c = $('tabla').children[pos]; if (c) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } }
-  speak(speed === 'lento' ? `${verse} ¡${name}!` : speed === 'normal' ? `¡${name}! ${verse}` : `¡${name}!`);
+  const nom = SKI.t(name), ver = SKI.t(verse);
+  speak(speed === 'lento' ? `${ver} ¡${nom}!` : speed === 'normal' ? `¡${nom}! ${ver}` : `¡${nom}!`);
 }
 function speak(text){
   if (!voice || !sfx.enabled || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'es-MX'; u.rate = speed === 'rapido' ? 1.25 : 1.05; u.pitch = 1.05;
-    const v = speechSynthesis.getVoices().find(x => /es[-_]MX/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang));
+    const u = new SpeechSynthesisUtterance(SKI.t(text));
+    u.lang = { es:'es-MX', en:'en-US', fr:'fr-FR', pt:'pt-BR' }[SKI.lang]; u.rate = speed === 'rapido' ? 1.25 : 1.05; u.pitch = 1.05;
+    const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-') === u.lang) || speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(SKI.lang));
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch(e) {}

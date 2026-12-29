@@ -2431,7 +2431,9 @@ function SK_contarLetras(s){
 
 const SK_PALABRAS = (function(){
   const out = {};
-  Object.entries(SK_PALABRAS_RAW).forEach(([key, cat]) => {
+  // en inglés, francés y portugués se usan las palabras de palabras-otros.js
+  const otros = typeof window !== 'undefined' && window.SKI && window.SK_PALABRAS_OTROS && window.SK_PALABRAS_OTROS[window.SKI.lang];
+  Object.entries(otros || SK_PALABRAS_RAW).forEach(([key, cat]) => {
     const vistos = new Set();
     const list = [];
     cat.lista.split('\n').forEach(linea => {

@@ -18,6 +18,7 @@ Este sitio no tiene registro, cuentas ni formularios. No te pedimos tu nombre, t
 
 - **Datos técnicos de la visita.** Como cualquier sitio web, nuestro proveedor de alojamiento, Vercel, recibe tu dirección IP, el tipo de navegador, la página que pides y la hora. Se usan para entregarte las páginas, medir el uso del servidor y proteger el sitio contra abusos.
 - **Fuentes tipográficas.** Las letras del sitio se cargan desde Google Fonts, así que tu navegador se conecta a los servidores de Google para descargarlas.
+- **Idioma.** Si eliges un idioma, lo guardamos en tu navegador, en el almacenamiento local y en una cookie propia de seakingsstudios.com, para que nuestras páginas te salgan igual la próxima vez. No sirve para identificarte ni para publicidad.
 - **Récords y preferencias de la arcada.** Los juegos de la arcada guardan tus récords, tu categoría favorita y si quieres sonido en el almacenamiento local de tu navegador. Esos datos se quedan en tu dispositivo y no nos llegan. Los borras al borrar los datos del sitio en tu navegador.
 - **Correos que nos escribes.** Si nos escribes, usamos tu correo y lo que nos cuentes solo para responderte.
 

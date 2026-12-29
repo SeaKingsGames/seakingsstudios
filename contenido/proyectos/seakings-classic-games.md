@@ -37,7 +37,7 @@ ficha:
     - Navegador en celular, tableta y PC
     - Se instala en Android, iPhone y PC
     - Controles táctiles y de teclado
-  Idioma: Español
+  Idiomas: Español, inglés, francés y portugués
   Hecho con: HTML5 y Canvas, sin librerías
 historial:
   - fecha: 2026-05-25

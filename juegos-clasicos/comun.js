@@ -395,6 +395,14 @@ const SK = (() => {
     document.body.prepend(box);
     if (!document.body.dataset.screen) { const a = document.querySelector('.screen.active'); if (a) document.body.dataset.screen = a.id; }
   }
+  /* ---------- IDIOMA: el selector sale al final del menú de cada juego ---------- */
+  addEventListener('DOMContentLoaded', () => {
+    const menu = document.getElementById('menu');
+    if (!menu || !window.SKI) return;
+    const caja = document.createElement('div'); caja.style.cssText = 'text-align:center;opacity:.8;margin-top:6px';
+    menu.appendChild(caja); SKI.selector(caja);
+  });
+
   addEventListener('DOMContentLoaded', ambient);
   if (document.readyState !== 'loading') setTimeout(ambient, 0);
 

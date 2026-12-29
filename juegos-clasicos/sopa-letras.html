@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="idiomas.js" data-dic="idiomas-dic.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#123247">
 <title>Sopa de letras · SeaKingsGames</title>
@@ -253,6 +254,7 @@
   </div>
 </div>
 
+<script src="palabras-otros.js"></script>
 <script src="palabras.js"></script>
 <script src="comun.js"></script>
 <script>
@@ -274,7 +276,7 @@ const DIFFS = {
 };
 // colores tipo marcatextos (se ven bien sobre el papel)
 const COLORS = ['#3bc9db','#f783ac','#ffd43b','#8ce99a','#b197fc','#ffa94d','#63e6be','#ff8787','#74c0fc','#c0eb75','#e599f7','#ffc078'];
-const FILL = 'AAAAAEEEEEOOOOIIIUUSSSRRRNNNLLLDDTTCCMMPPBGVYQHFJZXÑK';
+const FILL = 'AAAAAEEEEEOOOOIIIUUSSSRRRNNNLLLDDTTCCMMPPBGVYQHFJZXÑK'.replace('Ñ', SKI.lang === 'es' ? 'Ñ' : '');
 // solo categorías con suficientes palabras sueltas (los dichos son frases y no caben)
 const CATS = { aleatorio:{ ico:'🎲', label:'Aleatorio', list:[] },
   ...Object.fromEntries(Object.entries(SK_PALABRAS).filter(([, c]) => c.list.filter(w => !/\s/.test(w.word)).length >= 20)) };

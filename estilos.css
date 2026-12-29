@@ -465,3 +465,9 @@ a.carta:nth-child(even):hover { transform: rotate(1.2deg) translateY(-4px); }
 .buscador-videos { margin-top: 34px; }
 .buscador-nada { color: var(--niebla); max-width: 56ch; }
 .nota[hidden] { display: none; }
+
+/* Selector de idioma y aviso en las páginas cuyo texto largo sigue en español (ver idiomas.js) */
+.cab-idioma .sk-idioma { font: inherit; font-size: 15px; font-weight: 700; color: var(--espuma); border: 1px solid var(--linea); padding: 8px 10px; }
+.aviso-idioma { display: none; margin-block: 14px 0; font-size: 15px; opacity: .85; }
+html:not([lang^="es"]) .aviso-idioma { display: block; }
+@media (max-width: 760px) { .cab-idioma .sk-idioma { width: 54px; padding: 6px 2px 6px 7px; font-size: 14px; } .cab-idioma { margin-left: auto; } .cabecera-in { column-gap: 8px; } }

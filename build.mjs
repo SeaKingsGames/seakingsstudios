@@ -208,6 +208,7 @@ function cabecera(rutaActual) {
   return `<header class="cabecera"><div class="envoltura cabecera-in">
   <a class="marca-chica" href="/" aria-label="${esc(SITIO.nombre)}, inicio">${ICONO_MARCA}<span>SeaKings<b>Studios</b></span></a>
   <nav class="menu" aria-label="Principal">${items}</nav>
+  <span class="cab-idioma" data-idioma></span>
   ${SITIO.discord ? `<a class="cab-discord" href="${esc(SITIO.discord)}" ${EXTERNO} aria-label="Únete a nuestro Discord">${ICONO_DISCORD}<span>Discord</span></a>` : ''}
 </div></header>`;
 }
@@ -251,6 +252,7 @@ function layout({ titulo, descripcion, ruta, imagen, cuerpo, jsonld = [], anunci
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
+<script src="/idiomas.js?v=${VERSION_CSS}" data-dic="/idiomas-dic.js?v=${VERSION_CSS}"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(tituloCompleto)}</title>
 <meta name="description" content="${esc(descripcion)}">
@@ -280,6 +282,7 @@ ${ld}
 <a class="saltar" href="#principal">Saltar al contenido</a>
 ${cabecera(ruta)}
 <main id="principal">
+${cuerpo.includes('class="contenido"') ? '<p class="envoltura aviso-idioma">Este texto está en español.</p>' : ''}
 ${cuerpo}
 </main>
 ${pie(proyectos)}
@@ -513,7 +516,7 @@ function paginaProyecto(p, { proyectos, juegos, articulos, proyectosPorId, tutor
 </section>
 <div class="envoltura cuerpo-proyecto">
   <div class="lado">${bloqueFicha(p)}${indiceHtml}</div>
-  <article class="contenido">${html}</article>
+  <article class="contenido" lang="es" data-sin-traducir>${html}</article>
 </div>
 <div class="envoltura extras">
   ${galeria}
@@ -560,7 +563,7 @@ function paginaJuego(j, { juegos, proyectos }) {
   </div>
 </section>
 <div class="envoltura cuerpo-juego">
-  <article class="contenido">${html}</article>
+  <article class="contenido" lang="es" data-sin-traducir>${html}</article>
 </div>
 <div class="envoltura extras">
   ${bloqueDiscord({ ceja: 'Comunidad', titulo: '¿Rompiste tu récord?', texto: `Presúmelo en nuestro Discord, reta a otros jugadores de ${j.nombre} o propón el próximo juego de la arcada.` })}
@@ -639,7 +642,7 @@ function paginaArticulo(a, { articulos, proyectos, proyectosPorId }) {
     <p class="autor">Por ${esc(SITIO.responsable)}, ${esc(SITIO.nombre)}</p>
   </header>
   ${a.imagen ? `<figure class="articulo-foto${(medidas(a.imagen) || [1, 0])[1] > (medidas(a.imagen) || [1, 0])[0] ? ' vertical' : ''}">${img(a.imagen, a.alt || '', { perezosa: false })}${a.pie ? `<figcaption>${esc(a.pie)}</figcaption>` : ''}</figure>` : ''}
-  <div class="contenido">${html}</div>
+  <div class="contenido" lang="es" data-sin-traducir>${html}</div>
   ${bloqueDiscord({ ceja: 'Comunidad', titulo: '¿Algo que agregar?', texto: p ? `Comenta esta nota, pregunta lo que te faltó o comparte lo que hiciste con ${p.nombre} en nuestro Discord.` : 'Comenta esta nota o pregunta lo que te faltó en nuestro Discord.' })}
   ${p ? `<aside class="caja-proyecto"><div><p class="ceja">Sobre el proyecto</p><h2>${esc(p.nombre)}</h2><p>${esc(p.resumen)}</p></div><a class="btn btn--principal" href="${p.ruta}">Ver ${esc(p.nombre)}</a></aside>` : ''}
   ${anuncio('final')}
@@ -710,7 +713,7 @@ function paginaTutorial(t, { tutoriales, proyectos, proyectosPorId }) {
     <p class="entrada">${esc(t.descripcion)}</p>
   </header>
   ${reproductor(t)}
-  <div class="contenido">${html}</div>
+  <div class="contenido" lang="es" data-sin-traducir>${html}</div>
   ${siguiente || anterior ? `<nav class="serie" aria-label="Más de esta serie">${anterior ? `<a class="btn btn--borde" href="/tutoriales/${anterior.id}">← ${esc(anterior.titulo)}</a>` : ''}${siguiente ? `<a class="btn btn--principal" href="/tutoriales/${siguiente.id}">Sigue: ${esc(siguiente.titulo)} →</a>` : ''}</nav>` : ''}
   ${bloqueDiscord({ ceja: 'Comunidad', titulo: '¿Te quedó una duda?', texto: p ? `Pregunta en nuestro Discord o comparte lo que hiciste con ${p.nombre}.` : 'Pregunta en nuestro Discord.' })}
   ${p ? `<aside class="caja-proyecto"><div><p class="ceja">Sobre el proyecto</p><h2>${esc(p.nombre)}</h2><p>${esc(p.resumen)}</p></div><a class="btn btn--principal" href="${p.ruta}">Ver ${esc(p.nombre)}</a></aside>` : ''}
@@ -770,7 +773,7 @@ function paginaSimple(pg, { proyectos, galeria }) {
   ${extra}
   ${pg.galeria === 'trazo' ? bloqueGaleria(galeria || []) : ''}
   ${pg.id === 'contacto' ? bloqueDiscord({ ceja: 'Comunidad', titulo: '¿Prefieres platicar?', texto: 'En nuestro Discord respondemos dudas de todos nuestros juegos, y otros jugadores también te pueden ayudar. Para temas privados, como pagos o tus datos, mejor escríbenos por correo.' }) : ''}
-  <div class="contenido">${html}</div>
+  <div class="contenido" lang="es" data-sin-traducir>${html}</div>
 </article>`;
   return layout({ titulo: pg.titulo, descripcion: pg.descripcion, ruta, cuerpo, jsonld: [jsonMigas(mg)], proyectos });
 }
@@ -850,7 +853,7 @@ function swArcada() {
   const dir = path.join(RAIZ, 'juegos-clasicos');
   const archivos = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
   const juegos = archivos.filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => `${APP.inicio}/${f.replace(/\.html$/, '')}`);
-  const base = [APP.inicio, ...archivos.filter((f) => /^(comun\.(css|js)|icon-192\.png)$/.test(f)).map((f) => `${APP.inicio}/${f}`)];
+  const base = [APP.inicio, ...archivos.filter((f) => /^((comun|idiomas|idiomas-dic)\.(css|js)|icon-192\.png)$/.test(f)).map((f) => `${APP.inicio}/${f}`)];
   const resto = archivos.filter((f) => /\.(js|css|png)$/.test(f) && !base.includes(`${APP.inicio}/${f}`)).map((f) => `${APP.inicio}/${f}`);
   const imgs = [];
   const recorrer = (d, rel) => { if (!fs.existsSync(d)) return; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) recorrer(path.join(d, e.name), `${rel}/${e.name}`); else if (/\.(jpg|png|webp)$/.test(e.name) && !/-og\./.test(e.name)) imgs.push(`${APP.inicio}/${rel}/${e.name}`); } };
@@ -915,6 +918,7 @@ function construir(galeria = []) {
 
   copiarCarpeta(PUBLICO, DIST);
   fs.copyFileSync(path.join(RAIZ, 'estilos.css'), path.join(DIST, 'estilos.css'));
+  for (const f of ['idiomas.js', 'idiomas-dic.js']) fs.copyFileSync(path.join(RAIZ, f), path.join(DIST, f));
   copiarCarpeta(path.join(RAIZ, 'juegos-clasicos'), path.join(DIST, 'arcada', 'jugar'), prepararJuego);
   fs.rmSync(path.join(DIST, 'arcada', 'jugar', 'manifest.json'), { force: true });
   escribir(APP.manifiesto.slice(1), JSON.stringify(manifiestoArcada(), null, 2));

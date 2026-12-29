@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="idiomas.js" data-dic="idiomas-dic.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2d3e50">
 <title>Ahorcado · SeaKingsGames</title>
@@ -246,6 +247,7 @@
   </div>
 </section>
 
+<script src="palabras-otros.js"></script>
 <script src="palabras.js"></script>
 <script src="comun.js"></script>
 <script>
@@ -255,7 +257,7 @@
    ===================================================== */
 const { $, sfx } = SK;
 const normalize = SK_normalizar; // quita acentos pero respeta la Ñ
-const ALPHABET = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const ALPHABET = SKI.lang === 'es' ? 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const DIFFICULTIES = {
   facil:        { minLen:3,  maxLen:5,  lives:7, label:'FÁCIL',         cls:'d0' },
   medio:        { minLen:6,  maxLen:7,  lives:6, label:'MEDIO',         cls:'d1' },
@@ -515,7 +517,7 @@ function renderWord(popLetter = null, revealAll = false){
 
 /* ---------- TECLADO ---------- */
 function renderKeyboard(){
-  const rows = [['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L','Ñ'], ['Z','X','C','V','B','N','M']];
+  const rows = [['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L', ...(SKI.lang === 'es' ? ['Ñ'] : [])], ['Z','X','C','V','B','N','M']];
   const kb = $('keyboard'); kb.innerHTML = '';
   rows.forEach(row => {
     const r = document.createElement('div'); r.className = 'kb-row';

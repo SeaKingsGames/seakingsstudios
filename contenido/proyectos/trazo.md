@@ -34,7 +34,7 @@ ficha:
   Descarga: SVG, PNG, estampita WebP con borde blanco, fondo WebP y marioneta para Bocón
   Estilo: Caricatura 2D con contorno grueso y colores planos
   IA: Gemini, de Google, escribe el dibujo como código SVG
-  Idioma: Español
+  Idiomas: Español, inglés, francés y portugués
   Hecho con: HTML5, SVG, Canvas, Gemini y Supabase
 capturas:
   - imagen: /img/trazo/tapete.webp
