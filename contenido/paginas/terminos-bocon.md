@@ -3,7 +3,7 @@ titulo: Términos de uso de Bocón Estudio
 ceja: Términos
 entrada: Las reglas para usar Bocón Estudio, lo que puedes hacer con tus videos y cómo funciona la suscripción Bocón Pro.
 descripcion: Términos de uso de Bocón Estudio de SeaKingsStudios. Plan gratis y Bocón Pro, precios, prueba gratis, renovación, cancelación, reembolsos y uso de tus videos.
-actualizado: 2026-11-18
+actualizado: 2027-01-01
 ---
 
 **Bocón Estudio** es un programa de animación de SeaKingsStudios que se usa en el navegador o instalado en tu computadora o celular. Al usarlo aceptas estos términos. Si no estás de acuerdo, no lo uses. Para saber qué datos usa, consulta el [aviso de privacidad de Bocón Estudio](/privacidad-bocon).
@@ -16,7 +16,11 @@ Debes tener al menos 13 años. Para suscribirte a Bocón Pro debes ser mayor de 
 
 Bocón se usa gratis y sin cuenta. El plan gratis tiene algunos límites: los videos salen en 720p con la marca «Hecho con Bocón», puedes tener hasta 2 personajes por escena, el texto a voz llega hasta 200 letras por audio y algunos accesorios están marcados como Pro (✦).
 
-**Bocón Pro** quita esos límites: videos sin marca y en 1080p, GIF y cuadros PNG sin fondo, personajes sin límite, todos los accesorios ✦, texto a voz sin límite y guardar tus propios efectos de voz. La lista completa y vigente está en la ventana de Bocón Pro dentro del programa. Podemos agregar, cambiar o quitar funciones de cualquiera de los dos planes; si quitamos algo importante de Pro, te avisaremos.
+**Bocón Pro** quita esos límites: videos sin marca y en 1080p, GIF y cuadros PNG sin fondo, personajes sin límite, todos los accesorios ✦, texto a voz sin límite, guardar tus propios efectos de voz y proyectos en la nube. La lista completa y vigente está en la ventana de Bocón Pro dentro del programa. Podemos agregar, cambiar o quitar funciones de cualquiera de los dos planes; si quitamos algo importante de Pro, te avisaremos.
+
+## Proyectos en la nube
+
+Con Bocón Pro puedes guardar proyectos en la nube y abrirlos en otro aparato. Hay un límite de proyectos y de espacio por cuenta, que se muestra en esa ventana. Si tu Pro termina, puedes abrir y borrar lo que guardaste, pero no guardar más. Tus proyectos siguen siendo tuyos: solo nos das permiso de guardarlos y mostrártelos a ti. Guarda también una copia en archivo de lo que no quieras perder. Si algún día quitamos este servicio, te avisaremos con anticipación para que los bajes.
 
 ## Tu cuenta
 
@@ -56,7 +60,7 @@ No intentes quitar la marca del plan gratis por otros medios, saltarte los lími
 
 ## El programa tal como está
 
-Hacemos lo posible para que Bocón funcione bien, pero puede tener fallas, pausas o cambios. Tus proyectos se guardan en tu aparato: guarda copias en archivo de lo que no quieras perder. No respondemos por proyectos que se pierdan al borrar los datos del navegador o por fallas del aparato. Si algún día dejamos de ofrecer Bocón Pro, te avisaremos con anticipación y no se harán más cobros.
+Hacemos lo posible para que Bocón funcione bien, pero puede tener fallas, pausas o cambios. Tus proyectos se guardan en tu aparato y, si tú los subes, en la nube: guarda copias en archivo de lo que no quieras perder. No respondemos por proyectos que se pierdan al borrar los datos del navegador o por fallas del aparato. Si algún día dejamos de ofrecer Bocón Pro, te avisaremos con anticipación y no se harán más cobros.
 
 ## Cambios a estos términos
 
