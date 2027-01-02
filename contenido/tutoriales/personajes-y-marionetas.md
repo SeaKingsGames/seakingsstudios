@@ -20,8 +20,6 @@ Si ya tienes un personaje dibujado, hay varias formas de traerlo a Bocón:
 
 - **Marioneta desde una imagen.** Subes un solo dibujo, de cuerpo entero y de frente, sin boca y sobre fondo verde o transparente. Bocón busca los ojos, le pone una boca para el lip-sync y crea la versión parpadeando. Si los brazos están separados del cuerpo y las piernas abiertas, también los separa para que se muevan. Si tu dibujo no trae ojos, le pone **ojos listos** que hacen todos los gestos.
 - **Marioneta en capas.** Exportas cada parte (cuerpo, cabeza, ojos, cejas, bocas, brazos) como PNG transparente del mismo tamaño y las subes juntas. Es la forma que da más control; te explicamos cada capa en la [guía para preparar tu personaje](/bitacora/como-preparar-tu-personaje-para-bocon-estudio).
-- **Personaje armable de Trazo.** En [Trazo](/proyectos/trazo) escribes «un chef bigotón» y sale un personaje con sus piezas separadas. Lo bajas con «Marioneta para Bocón» y lo importas en **+ Personaje → Importar**.
-
 ## Acomodar y ajustar
 
 En la escena arrastras al personaje para moverlo y ajustas su tamaño para que quepa en tu fondo. Con **Editar marioneta** puedes ajustar dónde está la boca, el tamaño de los ojos, el estilo de boca (hay quince, de Caricatura a Pixel de 8 bits) y los ojos listos con su color.

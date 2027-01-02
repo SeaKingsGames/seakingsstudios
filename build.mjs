@@ -601,7 +601,7 @@ function paginaBitacora({ articulos, proyectos, proyectosPorId, tutoriales = [] 
 <p class="entrada">Explicamos cómo se juegan y cómo se usan nuestros proyectos, contamos de dónde salen sus ideas y avisamos qué hay de nuevo. Todo lo escribimos nosotros.</p></header>
 <form class="buscador" role="search" action="/bitacora" onsubmit="return false">
   <label for="buscar">Buscar en la bitácora</label>
-  <div class="buscador-fila"><input id="buscar" name="q" type="search" placeholder="Por ejemplo: lip-sync, lotería, instalar, Trazo…" autocomplete="off" enterkeyhint="search"><button class="btn btn--borde" type="button" id="buscarBorrar" hidden>Borrar</button></div>
+  <div class="buscador-fila"><input id="buscar" name="q" type="search" placeholder="Por ejemplo: lip-sync, lotería, instalar, subtítulos…" autocomplete="off" enterkeyhint="search"><button class="btn btn--borde" type="button" id="buscarBorrar" hidden>Borrar</button></div>
   <p class="buscador-cuenta" id="buscarCuenta" aria-live="polite"></p>
 </form>
 <div class="rejilla-notas rejilla-notas--lista" id="notas">${articulos.map((a) => conBusqueda(tarjetaArticulo(a, proyectosPorId), palabrasClave(a, proyectosPorId[a.proyecto]))).join('')}</div>
@@ -624,7 +624,7 @@ q.addEventListener('input',filtrar);b.addEventListener('click',function(){q.valu
 var ini=new URLSearchParams(location.search).get('q');if(ini){q.value=ini;filtrar();}
 })();</script>
 ${SITIO.discord ? `<div class="bloque-final">${bloqueDiscord({ texto: '¿Te quedó una duda después de leer una guía o quieres proponer una nota? Platícalo con nosotros y con otros jugadores en nuestro Discord.' })}</div>` : ''}</div>`;
-  return layout({ titulo: 'Bitácora', descripcion: 'Guías, tutoriales y notas de SeaKingsStudios sobre Arte o Cringe, Cartas del Quinto Sol, Bocón Estudio, Trazo y la arcada. Busca por palabra clave.', ruta: '/bitacora', cuerpo, jsonld: [jsonMigas(mg)], proyectos });
+  return layout({ titulo: 'Bitácora', descripcion: 'Guías, tutoriales y notas de SeaKingsStudios sobre Arte o Cringe, Cartas del Quinto Sol, Bocón Estudio y la arcada. Busca por palabra clave.', ruta: '/bitacora', cuerpo, jsonld: [jsonMigas(mg)], proyectos });
 }
 
 function paginaArticulo(a, { articulos, proyectos, proyectosPorId }) {
@@ -733,34 +733,7 @@ ${mas.length ? `<div class="envoltura extras"><section aria-labelledby="t-mas"><
   return layout({ titulo: t.titulo, descripcion: t.descripcion, ruta: `/tutoriales/${t.id}`, imagen: /^https?:/.test(miniaturaTutorial(t)) ? undefined : miniaturaTutorial(t), cuerpo, jsonld: [jsonMigas(mg), video], tipoOg: 'video.other', proyectos });
 }
 
-// ---------------------------------------------------------------------
-//  Galería de Trazo: los dibujos aprobados se leen de Trazo al publicar el
-//  sitio (para que Google los vea) y la página los vuelve a pedir al abrirse.
-// ---------------------------------------------------------------------
-const TRAZO = 'https://trazo.seakingsstudios.com';
-async function traerGaleria() {
-  try {
-    const corte = new AbortController(); const t = setTimeout(() => corte.abort(), 8000);
-    const r = await fetch(`${TRAZO}/api/galeria`, { signal: corte.signal }); clearTimeout(t);
-    if (!r.ok) throw new Error(String(r.status));
-    const j = await r.json(); return Array.isArray(j.dibujos) ? j.dibujos : [];
-  } catch (e) { console.warn(`  ⚠ No pude leer la galería de Trazo (${e.message}); la página la pide al abrirse.`); return []; }
-}
-const itemGaleria = (d) => `<figure class="galeria-item${d.modo === 'fondo' ? ' es-fondo' : ''}"><img src="${TRAZO}/api/galeria?svg=${encodeURIComponent(d.id)}" alt="${esc(d.titulo)}" loading="lazy" decoding="async"><figcaption>${esc(d.titulo)}</figcaption></figure>`;
-function bloqueGaleria(dibujos) {
-  return `<section class="galeria" aria-label="Dibujos de la galería">
-  <div class="galeria-rejilla" id="galeria">${dibujos.map(itemGaleria).join('')}</div>
-  <p class="galeria-vacia" id="galeriaVacia"${dibujos.length ? ' hidden' : ''}>Todavía no hay dibujos aprobados. ¡El tuyo puede ser el primero!</p>
-  <p><a class="btn btn--principal" href="${TRAZO}" target="_blank" rel="noopener">Dibujar en Trazo</a></p>
-</section>
-<script>(function(){var g=document.getElementById('galeria'),v=document.getElementById('galeriaVacia'),T=${JSON.stringify(TRAZO)};
-var e=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-fetch(T+'/api/galeria').then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.dibujos) return;
-g.innerHTML=j.dibujos.map(function(d){return '<figure class="galeria-item'+(d.modo==='fondo'?' es-fondo':'')+'"><img src="'+T+'/api/galeria?svg='+encodeURIComponent(d.id)+'" alt="'+e(d.titulo)+'" loading="lazy" decoding="async"><figcaption>'+e(d.titulo)+'</figcaption></figure>';}).join('');
-v.hidden=j.dibujos.length>0;}).catch(function(){});})();</script>`;
-}
-
-function paginaSimple(pg, { proyectos, galeria }) {
+function paginaSimple(pg, { proyectos }) {
   const ruta = `/${pg.id}`;
   const { html } = markdown(pg.cuerpo.replace(/\{\{correo\}\}/g, SITIO.correo).replace(/\{\{responsable\}\}/g, SITIO.responsable).replace(/\{\{discord\}\}/g, SITIO.discord || '/contacto'));
   const mg = [{ texto: 'Inicio', url: '/' }, { texto: pg.titulo, url: ruta }];
@@ -771,7 +744,6 @@ function paginaSimple(pg, { proyectos, galeria }) {
 <article class="envoltura articulo">
   <header class="cab-articulo"><p class="ceja">${esc(pg.ceja || SITIO.nombre)}</p><h1>${esc(pg.titulo)}</h1>${pg.entrada ? `<p class="entrada">${esc(pg.entrada)}</p>` : ''}${pg.actualizado ? `<p class="nota-meta">Última actualización: ${fechaLarga(pg.actualizado)}</p>` : ''}</header>
   ${extra}
-  ${pg.galeria === 'trazo' ? bloqueGaleria(galeria || []) : ''}
   ${pg.id === 'contacto' ? bloqueDiscord({ ceja: 'Comunidad', titulo: '¿Prefieres platicar?', texto: 'En nuestro Discord respondemos dudas de todos nuestros juegos, y otros jugadores también te pueden ayudar. Para temas privados, como pagos o tus datos, mejor escríbenos por correo.' }) : ''}
   <div class="contenido" lang="es" data-sin-traducir>${html}</div>
 </article>`;
@@ -894,7 +866,7 @@ self.addEventListener('fetch', (e) => {
 // ---------------------------------------------------------------------
 const VERSION_CSS = String(AHORA.getTime()).slice(-8);
 
-function construir(galeria = []) {
+function construir() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
@@ -912,7 +884,7 @@ function construir(galeria = []) {
   // el menú muestra Tutoriales en cuanto hay al menos uno
   if (tutoriales.length && !SITIO.menu.some((m) => m.url === '/tutoriales')) SITIO.menu.splice(Math.max(0, SITIO.menu.findIndex((m) => m.url === '/bitacora') + 1), 0, { texto: 'Tutoriales', url: '/tutoriales' });
   const proyectosPorId = Object.fromEntries(proyectos.map((p) => [p.id, p]));
-  const datos = { proyectos, juegos, articulos, paginas, proyectosPorId, galeria, tutoriales };
+  const datos = { proyectos, juegos, articulos, paginas, proyectosPorId, tutoriales };
 
   for (const a of articulos) if (a.proyecto && !proyectosPorId[a.proyecto]) console.warn(`  ⚠ El artículo ${a.id} menciona un proyecto que no existe: ${a.proyecto}`);
 
@@ -947,4 +919,4 @@ function construir(galeria = []) {
   console.log(`✓ Sitio listo en dist/: ${rutas.length} páginas (${proyectos.length} proyectos, ${juegos.length} juegos, ${articulos.length} artículos).`);
 }
 
-construir(await traerGaleria());
+construir();

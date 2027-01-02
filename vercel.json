@@ -3,6 +3,13 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/proyectos/trazo", "destination": "/proyectos/bocon-estudio", "permanent": true },
+    { "source": "/galeria-trazo", "destination": "/proyectos/bocon-estudio", "permanent": true },
+    { "source": "/privacidad-trazo", "destination": "/privacidad-bocon", "permanent": true },
+    { "source": "/bitacora/como-pedir-buenos-dibujos-en-trazo", "destination": "/bitacora", "permanent": true },
+    { "source": "/bitacora/trazo-ahora-hace-fondos-y-personajes-armables", "destination": "/bitacora", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/descargas/(.*)\\.apk",
