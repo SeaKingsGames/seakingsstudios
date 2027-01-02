@@ -3,7 +3,7 @@ titulo: Aviso de privacidad de Bocón Estudio
 ceja: Privacidad
 entrada: Qué datos usa Bocón Estudio, para qué los usa y qué puedes hacer con ellos.
 descripcion: Aviso de privacidad de Bocón Estudio de SeaKingsStudios. Qué datos usan la cuenta y la suscripción Pro, qué se queda solo en tu aparato y cómo borrar tus datos.
-actualizado: 2026-11-26
+actualizado: 2027-01-01
 ---
 
 Este aviso aplica a **Bocón Estudio**, el programa de animación de SeaKingsStudios que se usa en el navegador o instalado en tu computadora o celular. Para el sitio web consulta la [política de privacidad del sitio](/privacidad). Las reglas del programa y de la suscripción están en los [términos de Bocón Estudio](/terminos-bocon).
@@ -31,6 +31,16 @@ La cuenta solo hace falta para **Bocón Pro** y para **Dibujar con IA**.
 
 No pedimos tu nombre, teléfono, ubicación, contactos ni fotos. Bocón no tiene anuncios.
 
+## Estadísticas de uso y fallas
+
+Para saber cómo se usa Bocón y arreglar lo que falla, llevamos **sumas por día que no dicen quién eres**:
+
+- **Qué contamos.** Cuántos navegadores entraron, si era la primera vez o ya habían venido, si era celular o computadora, desde qué tipo de sitio llegaron (por ejemplo TikTok o Google), qué pasos de la guía se completaron, cuántos videos se exportaron y en qué formato, y cuántas veces se abrió la ventana de Pro o se pasó a pagar.
+- **Fallas.** Si algo falla, guardamos el mensaje técnico del error, el lugar del programa donde pasó, la versión de Bocón, el navegador y el sistema. Antes de mandarlo quitamos direcciones, textos entre comillas y nombres de archivos.
+- **Qué no guardamos.** Tu correo, tu cuenta, tu dirección IP, tus proyectos, tus voces, tus dibujos ni lo que escribes. No usamos cookies para esto ni servicios de publicidad: en tu navegador solo queda la fecha de tu última visita, para contarte una vez al día.
+
+Las fallas se borran cuando llevan alrededor de 90 días sin repetirse. Si tu navegador tiene activada la opción de no rastrear («Do Not Track» o «Global Privacy Control»), no te contamos.
+
 ## Para qué los usamos
 
 - Dejarte entrar a tu cuenta en cualquier aparato.
@@ -38,6 +48,7 @@ No pedimos tu nombre, teléfono, ubicación, contactos ni fotos. Bocón no tiene
 - Cobrar la suscripción, avisarte de su estado y atender cobros por error, cancelaciones o reembolsos.
 - Mandarte el enlace y el código para entrar cuando los pides.
 - Hacer tus dibujos con IA y contar cuántos llevas en el mes.
+- Mejorar Bocón y corregir fallas con las sumas de uso.
 
 ## Cuánto tiempo los guardamos
 
